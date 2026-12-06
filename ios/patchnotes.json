@@ -1,5 +1,15 @@
 [
  {
+  "v": "3.6",
+  "date": "2026-12-06",
+  "title": "Autonomie corrigée",
+  "notes": [
+   "L’autonomie utilise ta vraie conso à la pompe (ou ta moyenne sur ~300 km)",
+   "Fini l’autonomie ridicule juste après un plein à cause de quelques petits trajets",
+   "La carte Réservoir indique avec quelle conso l’autonomie est calculée"
+  ]
+ },
+ {
   "v": "3.5",
   "date": "2026-12-06",
   "title": "Historique des pleins",

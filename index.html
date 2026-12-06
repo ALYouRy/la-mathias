@@ -1032,7 +1032,7 @@ var KEY='sandero-phone-1';
 var db={trips:{},fills:{},snap:null,favs:{},tracks:{},details:{},tags:{}};
 var sample=false,mOff=0,TAB='car';
 try{TAB=localStorage.getItem('sandero-phone-tab')||'car'}catch(e){}
-var APP_V='3.5';
+var APP_V='3.6';
 /* mise à jour automatique : compare la version en ligne et recharge si elle a changé */
 function updCheck(){
   if(!window.fetch||location.protocol.indexOf('http')!==0)return;
@@ -4256,9 +4256,10 @@ function render(){
     h+='<div class="card syc'+(old?' old':'')+'"><div><h2>Synchro</h2><small>'+(sample?'Mode exemple':'Dernière '+ago(S.t)+(old?' · pense à synchroniser':''))+'</small></div><button type="button" class="btn'+(old||sample?'':' ghost')+'" id="syncb"><svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 12h8"/></svg>Synchroniser</button></div>';
   }
   /* réservoir */
+  if(S&&!sample&&S===db.snap){try{snapUpdate()}catch(e){}}
   if(S&&S.rem!=null){
     var pct=Math.max(0,Math.min(1,S.rem/(S.tank||50))),st=pct<.09?'bad':pct<SET.low/100?'warn':'';
-    h+='<div class="card"><h2>Réservoir</h2><div class="fu"><div><b>'+(S.range!=null?cu(Math.round(S.range/5)*5,'i'):'–')+'</b><small>km d’autonomie · '+(S.measured?'mesurée':'estimée')+'</small></div><div class="r"><b>'+cu(S.rem,'1')+'</b><small>litres restants</small></div></div><div class="bar" data-s="'+st+'"><i style="transform:scaleX('+pct.toFixed(3)+')"></i></div>'+nextFill(S,L)+'<p class="note">Valeurs au moment de la dernière synchro ('+ago(S.t)+').</p></div>';
+    h+='<div class="card"><h2>Réservoir</h2><div class="fu"><div><b>'+(S.range!=null?cu(Math.round(S.range/5)*5,'i'):'–')+'</b><small>km d’autonomie · '+(S.measured?'mesurée':'estimée')+'</small></div><div class="r"><b>'+cu(S.rem,'1')+'</b><small>litres restants</small></div></div><div class="bar" data-s="'+st+'"><i style="transform:scaleX('+pct.toFixed(3)+')"></i></div>'+nextFill(S,L)+'<p class="note">'+(typeof NAT!=='undefined'&&NAT?'Autonomie calculée avec '+esc(fuelInfo().src)+' ('+f1(fuelInfo().cons)+' L/100) · mis à jour '+ago(S.t):'Valeurs au moment de la dernière synchro ('+ago(S.t)+')')+'.</p></div>';
   }
   h+=drvCard();
   if(S)h+=fuelCard();
@@ -5010,10 +5011,18 @@ function fuelInfo(){
   var tank=tankL(),rem=null,meas=false;
   if(DRV.on&&DRV.mode==='obd'&&DRV.d.fuel!=null){rem=DRV.d.fuel/100*tank;meas=true}
   else if(FS.fillT)rem=Math.max(0,Math.min(tank,FS.level*tank-FS.used+(FS.added||0)));
-  var cons,src;
-  if(FS.dist>30&&FS.used>0){cons=FS.used/FS.dist*100;src='ta conso depuis le dernier plein'}
+  /* 3.6 : conso pour l'autonomie — d'abord la vraie conso mesurée à la pompe ; sinon la moyenne de l'appli sur tes ~300 derniers km.
+     La conso « depuis le dernier plein » ne compte qu'après 150 km (juste après un plein, quelques petits trajets à froid
+     donnaient 10–13 L/100 et une autonomie ridicule). Bornée entre 4 et 10 L/100. */
+  var cons,src,pump=null;
+  try{var FSt=fillStats(),G=FSt.I.filter(function(x){return !x.odd}).slice(0,3),pk=0,pl=0;G.forEach(function(x){pk+=x.km;pl+=x.lit});if(pk>=150)pump=pl/pk*100}catch(e){}
+  var km=0,l=0;realList().some(function(r){if(r.fuel>0&&r.dist>.3){km+=r.dist;l+=r.fuel}return km>=300});var avg=km>=40&&l>0?l/km*100:null;
+  if(pump){cons=pump;src='ta conso réelle à la pompe'}
+  else if(FS.dist>=150&&FS.used>0){cons=FS.used/FS.dist*100;src='ta conso depuis le dernier plein'}
+  else if(avg){cons=avg;src='ta conso moyenne sur tes derniers trajets'}
   else if(FS.lastCons){cons=FS.lastCons;src='ta conso du plein précédent'}
-  else{var km=0,l=0;realList().slice(0,30).forEach(function(r){km+=r.dist;l+=r.fuel});if(km>20&&l>0){cons=l/km*100;src='tes derniers trajets'}else{cons=6.5;src='une conso de référence'}}
+  else{cons=6;src='une conso de référence'}
+  cons=Math.max(4,Math.min(10,cons));
   return {rem:rem,range:rem!=null&&cons>0?rem/cons*100:null,cons:cons,src:src,meas:meas,pct:rem!=null?Math.max(0,Math.min(1,rem/tank)):null,tank:tank};
 }
 function snapUpdate(){var D=db;if(!D.snap)D.snap={name:'La Mathias',plate:'',price:priceOf(null),rem:null,range:null,tank:50,t:0,measured:false,paint:null};
