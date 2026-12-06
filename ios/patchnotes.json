@@ -1,5 +1,16 @@
 [
  {
+  "v": "3.4",
+  "date": "2026-12-06",
+  "title": "Calage plus sûr + CarPlay",
+  "notes": [
+   "Calage : alerte si les chiffres font monter la conso (litres confondus avec L/100)",
+   "Bouton « Annuler le dernier calage » qui remet aussi les trajets comme avant",
+   "Widget CarPlay mis à jour plus souvent, et compteur de mises à jour dans le journal",
+   "Mise à jour de l’appli à installer avec « Keep App Extensions »"
+  ]
+ },
+ {
   "v": "3.3",
   "date": "2026-11-28",
   "title": "Conso calée sur la voiture",

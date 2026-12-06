@@ -59,6 +59,7 @@ final class LiveAct {
     private var inFlight = false
     private var pending: TripAttributes.ContentState?
     private var flushQueued = false
+    private var nUpd = 0, nT = Date()
 
     private func big(_ s: TripAttributes.ContentState, _ o: TripAttributes.ContentState?) -> Bool {
         guard let o = o else { return true }
@@ -81,12 +82,14 @@ final class LiveAct {
         guard let s = pending, let a = act else { return }
         if inFlight { return }
         let dt = Date().timeIntervalSince(last)
-        let wait = (big(s, lastState) ? 1.0 : 3.0) - dt
+        let wait = (big(s, lastState) ? 0.8 : 1.2) - dt
         if wait > 0 {
             if !flushQueued { flushQueued = true; DispatchQueue.main.asyncAfter(deadline: .now() + wait) { self.flushQueued = false; self.flush() } }
             return
         }
         pending = nil; inFlight = true; last = Date(); lastState = s
+        nUpd += 1
+        if Date().timeIntervalSince(nT) >= 60 { LMLog.add("Widget : \(nUpd) mises à jour envoyées en 1 min" + (CarLink.connected ? " (CarPlay branché)" : "")); nUpd = 0; nT = Date() }
         Task(priority: .userInitiated) {
             await a.update(.init(state: s, staleDate: Date().addingTimeInterval(180), relevanceScore: 100))
             await MainActor.run { self.inFlight = false; if self.pending != nil { self.flush() } }

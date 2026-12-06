@@ -1027,7 +1027,7 @@ var KEY='sandero-phone-1';
 var db={trips:{},fills:{},snap:null,favs:{},tracks:{},details:{},tags:{}};
 var sample=false,mOff=0,TAB='car';
 try{TAB=localStorage.getItem('sandero-phone-tab')||'car'}catch(e){}
-var APP_V='3.3';
+var APP_V='3.4';
 /* mise à jour automatique : compare la version en ligne et recharge si elle a changé */
 function updCheck(){
   if(!window.fetch||location.protocol.indexOf('http')!==0)return;
@@ -5278,14 +5278,22 @@ function calSheet(t0){var D=db,r=D.trips[t0];if(!r)return;var k=drvSet().k||1;
    '<label>Litres consommés<input type="text" inputmode="decimal" id="call" value="'+(r.carL?String(r.carL).replace('.',','):'')+'" placeholder="ex. 2,6"></label>'+
    '<label>ou conso moyenne (L/100)<input type="text" inputmode="decimal" id="calc" placeholder="ex. 5,2"></label>'+
    '<label class="chk"><input type="checkbox" id="calall" checked> Corriger aussi mes trajets déjà mesurés</label></div><p class="note" id="calmsg"></p>'+
-   '<div class="dvbtns"><button type="button" class="btn" id="calok">Caler la conso</button></div>');
+   '<div class="dvbtns"><button type="button" class="btn" id="calok">Caler la conso</button></div>'+
+   '<p class="note">Correction actuelle : <b>×'+String(Math.round(k*1000)/1000).replace('.',',')+'</b>'+((D.calib||[]).length?' · '+D.calib.length+' calage'+(D.calib.length>1?'s':''):'')+'</p>'+
+   ((D.calib||[]).length?'<div class="dvbtns"><button type="button" class="btn ghost" id="calundo">Annuler le dernier calage</button></div>':''));
+  var cu=$('#calundo');if(cu)cu.onclick=function(){var last=D.calib.pop();if(!last)return;var s1=drvSet(),kOld=s1.k||1,kBack=last.kBefore||1,ratio=kBack/kOld;s1.k=kBack;drvSave(s1);
+    if(last.fixed)Object.keys(D.trips).forEach(function(key){var x=D.trips[key];if(!x||x.src!=='iphone'||x.meas!==true)return;var d=x.fuel*(ratio-1);x.fuel=Math.round(x.fuel*ratio*100)/100;if(FS.fillT&&x.t0>FS.fillT)FS.used+=d;try{x.eco=ecoCalc(x).score}catch(e){}});
+    if(D.trips[last.t0]){delete D.trips[last.t0].carL;delete D.trips[last.t0].carKm}fsSave();save();sheetClose();ANIM=true;render();toast('Calage annulé : correction ×'+String(kBack).replace('.',','))};
+  var warned=false;
   var num=function(id){var v=parseFloat(String(($('#'+id)||{}).value||'').replace(',','.'));return isFinite(v)&&v>0?v:null};
   $('#calok').onclick=function(){var km=num('calkm')||r.dist,L=num('call'),c=num('calc');if(!L&&c)L=c*km/100;
     if(!L){$('#calmsg').textContent='Indique les litres ou la conso moyenne affichés par la voiture.';return}
     var appL=r.fuel*(km/Math.max(.1,r.dist)),f=L/appL;
     if(!(f>.5&&f<1.8)){$('#calmsg').textContent='Écart trop grand ('+Math.round((f-1)*100)+' %) : vérifie les chiffres (compteur partiel remis à zéro au départ ?).';return}
+    /* 3.4 : garde-fou — les litres confondus avec les L/100 font grimper la conso */
+    if(f>1.15&&!warned){warned=true;$('#calmsg').innerHTML='⚠️ Ça <b>augmente</b> la conso de '+Math.round((f-1)*100)+' %. Vérifie que tu as mis les <b>litres</b> consommés (pas les L/100). Appuie encore sur « Caler la conso » pour confirmer.';return}
     /* moyenne pondérée par les km des calages précédents */
-    D.calib=(D.calib||[]).filter(function(x){return x.t0!==r.t0});D.calib.push({t0:r.t0,km:km,f:f,k0:k});
+    D.calib=(D.calib||[]).filter(function(x){return x.t0!==r.t0});D.calib.push({t0:r.t0,km:km,f:f,k0:k,kBefore:k,fixed:!!$('#calall').checked});
     var sw=0,sf=0;D.calib.forEach(function(x){sw+=x.km;sf+=x.km*(x.f*x.k0)});var kn=Math.max(.6,Math.min(1.6,sf/sw)),ratio=kn/k;
     var s0=drvSet();s0.k=Math.round(kn*1000)/1000;drvSave(s0);
     r.carL=Math.round(L*100)/100;r.carKm=Math.round(km*10)/10;var nfix=0;
