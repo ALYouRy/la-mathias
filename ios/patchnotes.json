@@ -1,5 +1,15 @@
 [
  {
+  "v": "3.5",
+  "date": "2026-12-06",
+  "title": "Historique des pleins",
+  "notes": [
+   "Tous tes pleins : date, litres, prix au litre, montant payé",
+   "Conso réelle calculée entre deux pleins complets, comparée à celle de l’appli",
+   "Ajouter un ancien plein, corriger ou supprimer un plein"
+  ]
+ },
+ {
   "v": "3.4",
   "date": "2026-12-06",
   "title": "Calage plus sûr + CarPlay",

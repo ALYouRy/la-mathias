@@ -188,6 +188,11 @@ button{font:inherit;color:inherit}
    icône + petit texte à gauche de la caméra, libellé + grande valeur à droite, tout centré verticalement */
 .isl .nl,.isl .nr{display:none}
 .eco[data-t]{cursor:pointer}
+.fh-top{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin:4px 0 12px}.fh-top b{display:block;font-size:24px;font-weight:800}.fh-top small{font-size:11.5px;opacity:.6}
+.fh-l{display:flex;flex-direction:column;gap:8px}.fh-r{display:flex;justify-content:space-between;gap:10px;text-align:left;width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:11px 12px;color:inherit;font:inherit}
+.fh-a{min-width:0}.fh-a b{display:block;font-size:14.5px}.fh-a small{display:block;font-size:12px;opacity:.65;margin-top:2px}.fh-a .fh-c{opacity:.9;color:#34d17a}.fh-a .fh-c.odd{color:#ffb020}
+.fh-b{text-align:right;flex-shrink:0}.fh-b b{display:block;font-size:16px;font-weight:800}.fh-b small{display:block;font-size:11.5px;opacity:.6}.fh-b .y{color:#ffb020;font-size:15px}
+.det b.g{color:#34d17a}
 .calf{display:flex;flex-direction:column;gap:10px;margin:10px 0}.calf label{display:flex;flex-direction:column;gap:4px;font-size:13px;opacity:.9}.calf input[type=text]{font-size:18px;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:#fff}.calf .chk{flex-direction:row;align-items:center;gap:8px}
 .gar{position:fixed;inset:0;z-index:80;background:#07061a;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
 .gar-hd{display:flex;justify-content:space-between;align-items:center;padding:12px 16px 8px}.gar-hd b{font-size:22px;font-weight:800;display:block}.gar-hd small{font-size:12.5px;opacity:.75}
@@ -1027,7 +1032,7 @@ var KEY='sandero-phone-1';
 var db={trips:{},fills:{},snap:null,favs:{},tracks:{},details:{},tags:{}};
 var sample=false,mOff=0,TAB='car';
 try{TAB=localStorage.getItem('sandero-phone-tab')||'car'}catch(e){}
-var APP_V='3.4';
+var APP_V='3.5';
 /* mise à jour automatique : compare la version en ligne et recharge si elle a changé */
 function updCheck(){
   if(!window.fetch||location.protocol.indexOf('http')!==0)return;
@@ -1300,7 +1305,7 @@ function fillStats(){
 }
 var SD=new Intl.DateTimeFormat('fr-FR',{day:'numeric',month:'short'});
 function realCard(){
-  var R=fillStats(),F=R.F,I=R.I,h='<div class="card rc"><h2>Conso réelle · pleins</h2>';
+  var R=fillStats(),F=R.F,I=R.I,h='<div class="card rc"><h2>Conso réelle · pleins</h2>'+(sample?'':'<div class="dvbtns"><button type="button" class="btn ghost" data-fh="1">⛽ Historique des pleins</button></div>');
   if(!F.length)return h+'<p class="note" style="margin-top:0">Les pleins enregistrés par l’autoradio apparaîtront ici après une synchro. Avec deux pleins complets, l’appli calcule ta vraie consommation.</p></div>';
   var G=I.filter(function(x){return !x.odd}),tk=0,tl=0,to=0;
   G.forEach(function(x){tk+=x.km;tl+=x.lit;to+=x.obd});
@@ -5019,7 +5024,7 @@ function fillSheet(){
     '<div id="flf"><label class="fll">Litres mis à la pompe<input id="fll" type="text" inputmode="decimal" placeholder="ex. 38,5"></label><label class="fll">Prix au litre (€)<input id="flp" type="text" inputmode="decimal" placeholder="ex. '+f2(priceOf(db.snap)).replace(/,?0+$/,'')+'"></label></div>'+
     '<div id="flv" hidden><p class="note">Niveau actuel du réservoir ('+FI.tank+' L) :</p><div class="seg" id="fllv">'+[['.25','¼'],['.5','½'],['.75','¾'],['1','Plein']].map(function(x){return '<button type="button" data-lv="'+x[0]+'" aria-pressed="false">'+x[1]+'</button>'}).join('')+'</div><label class="fll">ou litres restants<input id="fllr" type="text" inputmode="decimal" placeholder="ex. 20"></label></div>'+
     '<p class="dverr" id="fle" hidden></p><button type="button" class="btn dvbig" id="flok">Valider le plein</button>'+
-    '<div class="det" style="margin-top:14px">'+(FI.rem!=null?'<div><span>Dans le réservoir</span><b>'+f1(FI.rem)+' L · '+Math.round((FI.range||0)/5)*5+' km</b></div>':'')+(last?'<div><span>Dernier plein</span><b>'+last+' · '+fi(Math.round(FS.dist))+' km</b></div>':'')+'<div><span>Correction de la conso</span><b>× '+String(Math.round(S.k*100)/100).replace('.',',')+'</b></div></div>'+
+    '<div class="det" style="margin-top:14px">'+(FI.rem!=null?'<div><span>Dans le réservoir</span><b>'+f1(FI.rem)+' L · '+Math.round((FI.range||0)/5)*5+' km</b></div>':'')+(last?'<div><span>Dernier plein</span><b>'+last+' · '+fi(Math.round(FS.dist))+' km</b></div>':'')+'<div><span>Correction de la conso</span><b>× '+String(Math.round(S.k*100)/100).replace('.',',')+'</b></div></div><div class="dvbtns"><button type="button" class="btn ghost" data-fh="1">⛽ Historique des pleins</button></div>'+
     '<p class="note">Plein complet avec les litres de la pompe : l’appli compare avec ce qu’elle a calculé et corrige toute seule sa conso. Fais-le deux fois de suite pour une conso juste. Les pleins rejoignent tes statistiques.</p></div>');
   var mode='full',noL=false,lv=null;
   var err=function(t){var e=$('#fle');e.textContent=t;e.hidden=false};
@@ -5302,6 +5307,44 @@ function calSheet(t0){var D=db,r=D.trips[t0];if(!r)return;var k=drvSet().k||1;
     save();sheetClose();ANIM=true;render();
     toast('Conso calée : correction ×'+String(s0.k).replace('.',',')+(nfix?' · '+nfix+' trajet'+(nfix>1?'s':'')+' corrigé'+(nfix>1?'s':''):''),4500)}}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-cal]');if(!b)return;e.preventDefault();e.stopPropagation();calSheet(+b.getAttribute('data-cal'))},true);
+/* ---------- 3.5 : historique des pleins (prix, litres, montant, conso réelle entre deux pleins complets) ---------- */
+function fillHist(){var D=db,R=fillStats(),F=R.F.slice(),I=R.I,G=I.filter(function(x){return !x.odd}),tk=0,tl=0,to=0;G.forEach(function(x){tk+=x.km;tl+=x.lit;to+=x.obd});
+  var lit=0,eur=0,litP=0;F.forEach(function(f){if(f.litres>0){lit+=f.litres;if(f.price>0){eur+=f.litres*f.price;litP+=f.litres}}});
+  var real=tk>0?tl/tk*100:null,app=to>0&&tk>0?to/tk*100:null,pm=litP>0?eur/litP:null;
+  var h='<div class="fh-top"><div><b>'+F.length+'</b><small>plein'+(F.length>1?'s':'')+'</small></div><div><b>'+f1(lit)+'</b><small>litres</small></div><div><b>'+(eur>0?f2(eur):'–')+'</b><small>€ payés</small></div></div>'+
+    '<div class="det">'+(real!=null?'<div><span>Conso réelle (pompe)<br><small>sur '+fi(tk)+' km entre pleins complets</small></span><b class="g">'+f1(real)+' L/100</b></div>':'')+
+    (app!=null?'<div><span>Conso calculée par l’appli<br><small>mêmes périodes</small></span><b>'+f1(app)+' L/100 · '+(real?((app>real?'+':'')+Math.round((app-real)/real*100)+' %'):'')+'</b></div>':'')+
+    (pm!=null?'<div><span>Prix moyen payé</span><b>'+pm.toFixed(3).replace('.',',')+' €/L</b></div>':'')+
+    (real!=null&&pm!=null?'<div><span>Coût réel aux 100 km</span><b>'+f2(real*pm)+' €</b></div>':'')+'</div>';
+  if(real==null)h+='<p class="note">La conso réelle se calcule entre <b>deux pleins complets</b> (avec les litres de la pompe et au moins 30 km entre les deux).</p>';
+  h+='<div class="dvbtns"><button type="button" class="btn" id="fhadd">+ Ajouter un plein (même ancien)</button></div><h3>Tous les pleins</h3><div class="fh-l">';
+  var byB={};I.forEach(function(x){byB[x.b]=x});
+  F.reverse().forEach(function(f,i){var dt=new Date(f.t),prev=F[i+1],x=byB[f.t],tot=f.litres>0&&f.price>0?f.litres*f.price:null;
+    h+='<button type="button" class="fh-r" data-fe="'+f.t+'"><div class="fh-a"><b>'+cap(DF.format(dt))+'</b><small>'+(f.full?'Plein complet':'Plein partiel')+(prev?' · '+fi(Math.round((f.t-prev.t)/864e5))+' j après le précédent':'')+(f.kmSince!=null?' · '+fi(f.kmSince)+' km':'')+'</small>'+
+      (x?'<small class="fh-c'+(x.odd?' odd':'')+'">Conso réelle depuis le plein complet précédent : <b>'+f1(x.real)+' L/100</b> sur '+fi(x.km)+' km'+(x.obdC?' (appli : '+f1(x.obdC)+')':'')+(x.odd?' · à vérifier':'')+'</small>':'')+'</div>'+
+      '<div class="fh-b"><b>'+(f.litres!=null?f1(f.litres)+' L':'– L')+'</b><small>'+(f.price>0?f.price.toFixed(3).replace('.',',')+' €/L':'prix ?')+'</small>'+(tot?'<b class="y">'+f2(tot)+' €</b>':'')+'</div></button>'});
+  if(!F.length)h+='<p class="note">Aucun plein pour l’instant. Ajoute-les ici, ou avec le bouton Carburant de l’onglet Voiture à chaque passage à la pompe.</p>';
+  h+='</div><p class="note">Touche un plein pour corriger les litres, le prix, la date ou le supprimer.</p>';
+  sheetOpen('Historique des pleins',h);$('#fhadd').onclick=function(){fillEdit(null)}}
+function fillEdit(t){var D=db;D.fills=D.fills||{};var f=t!=null?D.fills[t]:null,dt=new Date(f?f.t:Date.now()),pad=function(n){return ('0'+n).slice(-2)},
+  dv=dt.getFullYear()+'-'+pad(dt.getMonth()+1)+'-'+pad(dt.getDate())+'T'+pad(dt.getHours())+':'+pad(dt.getMinutes());
+  sheetOpen(f?'Modifier le plein':'Ajouter un plein','<div class="calf"><label>Date et heure<input type="datetime-local" id="fed" value="'+dv+'"></label>'+
+    '<label>Litres mis<input type="text" inputmode="decimal" id="fel" value="'+(f&&f.litres!=null?String(f.litres).replace('.',','):'')+'" placeholder="ex. 38,5"></label>'+
+    '<label>Prix au litre (€)<input type="text" inputmode="decimal" id="fep" value="'+(f&&f.price?String(f.price).replace('.',','):'')+'" placeholder="ex. 1,789"></label>'+
+    '<label>ou montant payé (€)<input type="text" inputmode="decimal" id="fem" value="" placeholder="ex. 68,90"></label>'+
+    '<label class="chk"><input type="checkbox" id="fef"'+(!f||f.full?' checked':'')+'> Plein complet (réservoir rempli à ras)</label></div><p class="note" id="femsg"></p>'+
+    '<div class="dvbtns"><button type="button" class="btn" id="feok">Enregistrer</button>'+(f?'<button type="button" class="btn ghost" id="fedel">Supprimer</button>':'')+'<button type="button" class="btn ghost" id="feback">Retour</button></div>');
+  var num=function(id){var v=parseFloat(String(($('#'+id)||{}).value||'').replace(',','.'));return isFinite(v)&&v>0?v:null};
+  $('#feback').onclick=fillHist;
+  if(f)$('#fedel').onclick=function(){delete D.fills[f.t];save();toast('Plein supprimé');fillHist()};
+  $('#feok').onclick=function(){var nt=new Date($('#fed').value).getTime(),L=num('fel'),P=num('fep'),M=num('fem');
+    if(!isFinite(nt))return $('#femsg').textContent='Indique la date.';if(nt>Date.now()+6e4)return $('#femsg').textContent='La date est dans le futur.';
+    if(!P&&M&&L)P=M/L;if(!L&&M&&P)L=M/P;if(P&&!(P>.5&&P<5))return $('#femsg').textContent='Prix au litre étonnant : vérifie (ex. 1,789).';
+    if(L&&L>tankL()+5)return $('#femsg').textContent='Plus de litres que le réservoir ('+tankL()+' L) : vérifie.';
+    var o=f?Object.assign({},f):{kmSince:null,estL:null};if(f&&nt!==f.t)delete D.fills[f.t];
+    o.t=nt;o.litres=L?Math.round(L*100)/100:null;o.price=P?Math.round(P*1000)/1000:null;o.full=$('#fef').checked;D.fills[nt]=o;save();toast(f?'Plein modifié':'Plein ajouté');fillHist()}}
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('[data-fh]');if(a){e.preventDefault();fillHist();return}
+  var b=e.target.closest&&e.target.closest('[data-fe]');if(b){e.preventDefault();fillEdit(+b.getAttribute('data-fe'))}},true);
 function natLive(o){
   if(GAR.on)try{garIngest(o)}catch(e){}
   var was=OBD.ok;OBD.ok=o.st==='ok';OBD.st=o.st;OBD.can=!!o.can;OBD.err=o.st==='ok'?'':(o.err||'');OBD.dev=o.name?{name:o.name}:null;
