@@ -200,7 +200,7 @@ button{font:inherit;color:inherit}
 .fh-a{min-width:0}.fh-a b{display:block;font-size:14.5px}.fh-a small{display:block;font-size:12px;opacity:.65;margin-top:2px}.fh-a .fh-c{opacity:.9;color:#34d17a}.fh-a .fh-c.odd{color:#ffb020}
 .fh-b{text-align:right;flex-shrink:0}.fh-b b{display:block;font-size:16px;font-weight:800}.fh-b small{display:block;font-size:11.5px;opacity:.6}.fh-b .y{color:#ffb020;font-size:15px}
 .det b.g{color:#34d17a}
-.calf{display:flex;flex-direction:column;gap:10px;margin:10px 0}.calf label{display:flex;flex-direction:column;gap:4px;font-size:13px;opacity:.9}.calf input[type=text]{font-size:18px;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:#fff}.calf .chk{flex-direction:row;align-items:center;gap:8px}
+.calf{display:flex;flex-direction:column;gap:10px;margin:10px 0}.calf label{display:flex;flex-direction:column;gap:4px;font-size:13px;opacity:.9}.calf input[type=text]{font-size:18px;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:#fff}.calf select{font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:#fff}.calf .chk{flex-direction:row;align-items:center;gap:8px}
 .gar{position:fixed;inset:0;z-index:80;background:#07061a;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
 .gar-hd{display:flex;justify-content:space-between;align-items:center;padding:12px 16px 8px}.gar-hd b{font-size:22px;font-weight:800;display:block}.gar-hd small{font-size:12.5px;opacity:.75}
 .gar-hd .ok{color:#34d17a}.gar-hd .ko{color:#ffb020}
@@ -1039,7 +1039,7 @@ var KEY='sandero-phone-1';
 var db={trips:{},fills:{},snap:null,favs:{},tracks:{},details:{},tags:{}};
 var sample=false,mOff=0,TAB='car';
 try{TAB=localStorage.getItem('sandero-phone-tab')||'car'}catch(e){}
-var APP_V='3.8';
+var APP_V='3.9';
 /* mise à jour automatique : compare la version en ligne et recharge si elle a changé */
 function updCheck(){
   if(!window.fetch||location.protocol.indexOf('http')!==0)return;
@@ -5296,9 +5296,14 @@ window.LMN={
 /* ---------- 3.3 : calage de la conso sur l'ordinateur de bord ----------
    Tu recopies ce qu'affiche la voiture pour un trajet (litres ou L/100, et km) ; l'appli en déduit sa correction (×),
    l'applique aux prochains trajets et peut corriger les trajets déjà mesurés. Plusieurs calages = moyenne pondérée par les km. */
-function calSheet(t0){var D=db,r=D.trips[t0];if(!r)return;var k=drvSet().k||1;
-  sheetOpen('Comparer avec l’ordinateur de bord','<p class="note">Remets à zéro le compteur partiel de la voiture au départ, puis recopie ici ce qu’il affiche à l’arrivée. L’appli a mesuré <b>'+f2(r.fuel)+' L</b> sur <b>'+f1(r.dist)+' km</b> ('+f1(r.fuel/Math.max(.1,r.dist)*100)+' L/100).</p>'+
-   '<div class="calf"><label>Km affichés par la voiture<input type="text" inputmode="decimal" id="calkm" value="'+(r.carKm?String(r.carKm).replace('.',','):'')+'" placeholder="'+f1(r.dist)+'"></label>'+
+function calSheet(t0,nT){var D=db,r=D.trips[t0];if(!r)return;var k=drvSet().k||1;nT=nT||1;
+  /* 3.9 : caler sur plusieurs trajets d'un coup (compteur partiel de la voiture remis à zéro avant le 1er) */
+  var M=realList().filter(function(x){return x.src==='iphone'&&x.meas===true}),i0=M.indexOf(r);if(i0<0){M=[r];i0=0}
+  var grp=M.slice(i0,i0+nT),gL=0,gK=0;grp.forEach(function(x){gL+=x.fuel||0;gK+=x.dist||0});
+  var nOpt='';for(var q=1;q<=Math.min(20,M.length-i0);q++)nOpt+='<option value="'+q+'"'+(q===nT?' selected':'')+'>'+(q===1?'Ce trajet seulement':q===2?'Ce trajet et le précédent (2 trajets)':'Les '+q+' derniers trajets')+'</option>';
+  sheetOpen('Comparer avec l’ordinateur de bord','<div class="calf"><label>Trajets concernés<select id="caln">'+nOpt+'</select></label></div>'+
+   '<p class="note">Recopie ce qu’affiche le compteur partiel de la voiture pour '+(nT>1?'ces '+nT+' trajets (remis à zéro avant le premier)':'ce trajet')+'. L’appli a mesuré <b>'+f2(gL)+' L</b> sur <b>'+f1(gK)+' km</b> ('+f1(gL/Math.max(.1,gK)*100)+' L/100).</p>'+
+   '<div class="calf"><label>Km affichés par la voiture<input type="text" inputmode="decimal" id="calkm" value="'+(r.carKm?String(r.carKm).replace('.',','):'')+'" placeholder="'+f1(gK)+'"></label>'+
    '<label>Litres consommés<input type="text" inputmode="decimal" id="call" value="'+(r.carL?String(r.carL).replace('.',','):'')+'" placeholder="ex. 2,6"></label>'+
    '<label>ou conso moyenne (L/100)<input type="text" inputmode="decimal" id="calc" placeholder="ex. 5,2"></label>'+
    '<label class="chk"><input type="checkbox" id="calall" checked> Corriger aussi mes trajets déjà mesurés</label></div><p class="note" id="calmsg"></p>'+
@@ -5308,11 +5313,11 @@ function calSheet(t0){var D=db,r=D.trips[t0];if(!r)return;var k=drvSet().k||1;
   var cu=$('#calundo');if(cu)cu.onclick=function(){var last=D.calib.pop();if(!last)return;var s1=drvSet(),kOld=s1.k||1,kBack=last.kBefore||1,ratio=kBack/kOld;s1.k=kBack;drvSave(s1);
     if(last.fixed)Object.keys(D.trips).forEach(function(key){var x=D.trips[key];if(!x||x.src!=='iphone'||x.meas!==true)return;var d=x.fuel*(ratio-1);x.fuel=Math.round(x.fuel*ratio*100)/100;if(FS.fillT&&x.t0>FS.fillT)FS.used+=d;try{x.eco=ecoCalc(x).score}catch(e){}});
     if(D.trips[last.t0]){delete D.trips[last.t0].carL;delete D.trips[last.t0].carKm}fsSave();save();sheetClose();ANIM=true;render();toast('Calage annulé : correction ×'+String(kBack).replace('.',','))};
-  var warned=false;
+  var warned=false;var cn=$('#caln');if(cn)cn.onchange=function(){calSheet(t0,+cn.value)};
   var num=function(id){var v=parseFloat(String(($('#'+id)||{}).value||'').replace(',','.'));return isFinite(v)&&v>0?v:null};
-  $('#calok').onclick=function(){var km=num('calkm')||r.dist,L=num('call'),c=num('calc');if(!L&&c)L=c*km/100;
+  $('#calok').onclick=function(){var km=num('calkm')||gK,L=num('call'),c=num('calc');if(!L&&c)L=c*km/100;
     if(!L){$('#calmsg').textContent='Indique les litres ou la conso moyenne affichés par la voiture.';return}
-    var appL=r.fuel*(km/Math.max(.1,r.dist)),f=L/appL;
+    var appL=gL*(km/Math.max(.1,gK)),f=L/appL;
     if(!(f>.5&&f<1.8)){$('#calmsg').textContent='Écart trop grand ('+Math.round((f-1)*100)+' %) : vérifie les chiffres (compteur partiel remis à zéro au départ ?).';return}
     /* 3.4 : garde-fou — les litres confondus avec les L/100 font grimper la conso */
     if(f>1.15&&!warned){warned=true;$('#calmsg').innerHTML='⚠️ Ça <b>augmente</b> la conso de '+Math.round((f-1)*100)+' %. Vérifie que tu as mis les <b>litres</b> consommés (pas les L/100). Appuie encore sur « Caler la conso » pour confirmer.';return}
@@ -5320,7 +5325,7 @@ function calSheet(t0){var D=db,r=D.trips[t0];if(!r)return;var k=drvSet().k||1;
     D.calib=(D.calib||[]).filter(function(x){return x.t0!==r.t0});D.calib.push({t0:r.t0,km:km,f:f,k0:k,kBefore:k,fixed:!!$('#calall').checked});
     var sw=0,sf=0;D.calib.forEach(function(x){sw+=x.km;sf+=x.km*(x.f*x.k0)});var kn=Math.max(.6,Math.min(1.6,sf/sw)),ratio=kn/k;
     var s0=drvSet();s0.k=Math.round(kn*1000)/1000;drvSave(s0);
-    r.carL=Math.round(L*100)/100;r.carKm=Math.round(km*10)/10;var nfix=0;
+    if(nT===1){r.carL=Math.round(L*100)/100;r.carKm=Math.round(km*10)/10}var nfix=0;
     if($('#calall').checked){Object.keys(D.trips).forEach(function(key){var x=D.trips[key];if(!x||x.src!=='iphone'||x.meas!==true)return;
       var d=x.fuel*(ratio-1);x.fuel=Math.round(x.fuel*ratio*100)/100;if(FS.fillT&&x.t0>FS.fillT){FS.used+=d}try{x.eco=ecoCalc(x).score}catch(e){}nfix++});fsSave()}
     save();sheetClose();ANIM=true;render();

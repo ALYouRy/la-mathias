@@ -1,5 +1,14 @@
 [
  {
+  "v": "3.9",
+  "date": "2026-12-07",
+  "title": "Caler sur plusieurs trajets",
+  "notes": [
+   "« Comparer avec l’ordinateur de bord » accepte maintenant plusieurs trajets d’un coup (jusqu’à 20)",
+   "Idéal avec le compteur partiel de la voiture : plus de km = calage plus juste"
+  ]
+ },
+ {
   "v": "3.8",
   "date": "2026-12-07",
   "title": "Heures à la française",
