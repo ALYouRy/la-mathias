@@ -1,5 +1,15 @@
 [
  {
+  "v": "4.1",
+  "date": "2026-12-07",
+  "title": "Conso réelle à la pompe",
+  "notes": [
+   "Historique des pleins : touche un plein pour saisir ou corriger sa conso réelle (L/100)",
+   "La correction de conso devient la moyenne de tes pleins et calages : elle se stabilise au fil des pleins",
+   "La correction actuelle est affichée en haut de l’historique"
+  ]
+ },
+ {
   "v": "4.0",
   "date": "2026-12-07",
   "title": "Réglage de conso bloqué",
