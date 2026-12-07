@@ -1,5 +1,15 @@
 [
  {
+  "v": "4.0",
+  "date": "2026-12-07",
+  "title": "Réglage de conso bloqué",
+  "notes": [
+   "La correction de conso ne bouge plus toute seule quand tu fais le plein",
+   "Elle change seulement si tu refais un calage ou la modifies dans Réglages",
+   "Option « Bloquer la correction » dans Réglages pour la débloquer si besoin"
+  ]
+ },
+ {
   "v": "3.9",
   "date": "2026-12-07",
   "title": "Caler sur plusieurs trajets",

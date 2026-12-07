@@ -1039,7 +1039,7 @@ var KEY='sandero-phone-1';
 var db={trips:{},fills:{},snap:null,favs:{},tracks:{},details:{},tags:{}};
 var sample=false,mOff=0,TAB='car';
 try{TAB=localStorage.getItem('sandero-phone-tab')||'car'}catch(e){}
-var APP_V='3.9';
+var APP_V='4.0';
 /* mise à jour automatique : compare la version en ligne et recharge si elle a changé */
 function updCheck(){
   if(!window.fetch||location.protocol.indexOf('http')!==0)return;
@@ -5062,7 +5062,7 @@ function fillSheet(){
       if(!(L>0)&&!noL){noL=true;$('#flok').textContent='Valider sans les litres';return err('Pense aux litres affichés sur la pompe : sans eux, pas de conso réelle jusqu’au prochain plein.')}
       if(L>tank+5)return err('Plus de litres que la contenance du réservoir ('+tank+' L) : vérifie le chiffre.');
       var real=L>3&&FS.fillT&&FS.level>=.99?L+FS.added:null;
-      if(real!=null&&FS.used>3){S.k=Math.max(.6,Math.min(1.6,(S.k||1)*real/FS.used));S.k=Math.round(S.k*1000)/1000;drvSave(S)}
+      if(real!=null&&FS.used>3&&S.kLock===false){S.k=Math.max(.6,Math.min(1.6,(S.k||1)*real/FS.used));S.k=Math.round(S.k*1000)/1000;drvSave(S)}
       if(FS.dist>30&&FS.used>0)FS.lastCons=(real!=null?real:FS.used)/FS.dist*100;
       db.fills=db.fills||{};db.fills[now]={t:now,litres:L>0?Math.round(L*10)/10:null,full:true,kmSince:FS.fillT&&FS.dist>0?Math.round(FS.dist):null,estL:FS.fillT&&FS.used>0?Math.round(FS.used*100)/100:null,price:PR};
       FS.fillT=now;FS.used=0;FS.dist=0;FS.level=1;FS.added=0;
@@ -5222,7 +5222,7 @@ function drvDraw(full){
         '<button type="button" class="btn dvbig'+(bt&&known?' ghost':'')+'" id="dvobd"'+(bt?'':' disabled')+'>🔌 '+(known?'Choisir un autre adaptateur':'Connecter l’OBD')+'</button>'+(st==='conn'||st==='init'?'<p class="note dvc">'+(st==='conn'?'Choisis ton adaptateur dans la liste…':'Dialogue avec la voiture…')+'</p>':'')+(OBD.err?'<p class="dverr">'+esc(OBD.err)+'</p>':''))+
         '<button type="button" class="btn ghost dvbig" id="dvgps">📍 Enregistrer avec le GPS seul</button><button type="button" class="btn ghost dvbig" id="dvfill">⛽ Plein / niveau du réservoir</button>'+
         (NAT?'<p class="note">Avec l’OBD : tout s’enregistre tout seul (conso mesurée, tracé, capteurs, codes défaut, batterie), même téléphone verrouillé dans la poche. GPS seul : conso <b>estimée</b>, et l’appli doit rester ouverte à l’écran.</p>':'<p class="note">Avec l’OBD : conso mesurée, compteur, capteurs, codes défaut et batterie, comme sur l’autoradio. GPS seul : trajet, vitesse et tracé exacts, conso <b>estimée</b>. Garde l’écran allumé pendant le trajet, téléphone sur un support.</p>')+
-        '<details class="dvset"><summary>Réglages</summary><label>Cylindrée (L) <input type="number" step="0.1" min="0.6" max="3" id="dvdisp" value="'+drvSet().disp+'"></label><label>Correction de la conso (×) <input type="number" step="0.01" min="0.6" max="1.6" id="dvk" value="'+drvSet().k+'"></label><label>Zone rouge (tr/min) <input type="number" step="100" min="3000" max="7000" id="dvred" value="'+drvSet().redline+'"></label><label>Réservoir (L) <input type="number" step="1" min="20" max="90" id="dvtank" value="'+tankL()+'"></label><label>Fin de trajet après un arrêt de (min) <input type="number" step="1" min="1" max="30" id="dvend" value="'+drvSet().endMin+'"></label>'+(NAT?'':'<label>Démarrage automatique dans Bluefy <input type="checkbox" id="dvauto"'+(drvSet().auto?' checked':'')+'></label>')+'</details>'+(NAT?'':autoGuide())+'</div>';
+        '<details class="dvset"><summary>Réglages</summary><label>Cylindrée (L) <input type="number" step="0.1" min="0.6" max="3" id="dvdisp" value="'+drvSet().disp+'"></label><label>Correction de la conso (×) <input type="number" step="0.01" min="0.6" max="1.6" id="dvk" value="'+drvSet().k+'"></label><label>Bloquer la correction (ne change plus aux pleins) <input type="checkbox" id="dvklock"'+(drvSet().kLock!==false?' checked':'')+'></label><label>Zone rouge (tr/min) <input type="number" step="100" min="3000" max="7000" id="dvred" value="'+drvSet().redline+'"></label><label>Réservoir (L) <input type="number" step="1" min="20" max="90" id="dvtank" value="'+tankL()+'"></label><label>Fin de trajet après un arrêt de (min) <input type="number" step="1" min="1" max="30" id="dvend" value="'+drvSet().endMin+'"></label>'+(NAT?'':'<label>Démarrage automatique dans Bluefy <input type="checkbox" id="dvauto"'+(drvSet().auto?' checked':'')+'></label>')+'</details>'+(NAT?'':autoGuide())+'</div>';
     }else{
       h+=(DRV.nsTap&&!DRV.wl?'<button type="button" class="dvwake" id="dvwake">Touche ici pour garder l’écran allumé</button>':'')+drvTabs()+'<div class="dvmain">'+drvBody()+'<div class="dvbtns">'+(bt&&!NAT&&st!=='ok'?'<button type="button" class="btn" id="dvre">'+(st==='conn'||st==='init'?'Connexion…':known?'Connecter '+esc(known):'Connecter l’OBD')+'</button>':'')+(DRV.rec?'<button type="button" class="btn ghost" id="dvend2">Terminer le trajet</button>':'')+(DRV.mode==='nat'?'':'<button type="button" class="btn ghost" id="dvoff">Arrêter</button>')+'</div>'+
         ''+'</div>';
@@ -5242,7 +5242,7 @@ function drvWire(){
   if(DRV.tab==='gps'&&DRV.on)gpsMount();B('grec',function(){DRV.gfree=0;gpsUpd()});B('g3d',function(){DRV.g3d=!DRV.g3d;DRV.gfree=0;var b=$('#g3d');if(b)b.textContent=DRV.g3d?'3D':'2D';gpsUpd()});
   Array.prototype.forEach.call(document.querySelectorAll('#drive .dvcm button'),function(b){b.onclick=function(){DRV.cm=b.getAttribute('data-cm');drvDraw(true)}});
   var inp=function(id,k,mn,mx){var i=$('#'+id);if(i)i.onchange=function(){var v=parseFloat(String(i.value).replace(',','.'));if(!(v>=mn&&v<=mx))return;if(k==='tank'){if(!db.snap)snapUpdate();db.snap.tank=Math.round(v);save();return}var s=drvSet();s[k]=v;drvSave(s)}};
-  var au=$('#dvauto');if(au)au.onchange=function(){var s=drvSet();s.auto=au.checked;drvSave(s)};inp('dvdisp','disp',.6,3);inp('dvk','k',.6,1.6);inp('dvred','redline',3000,7000);inp('dvtank','tank',20,90);inp('dvend','endMin',1,30);
+  var kl=$('#dvklock');if(kl)kl.onchange=function(){var s=drvSet();s.kLock=kl.checked;drvSave(s)};var au=$('#dvauto');if(au)au.onchange=function(){var s=drvSet();s.auto=au.checked;drvSave(s)};inp('dvdisp','disp',.6,3);inp('dvk','k',.6,1.6);inp('dvred','redline',3000,7000);inp('dvtank','tank',20,90);inp('dvend','endMin',1,30);
 }
 /* carte « Conduite » en haut de l'onglet Voiture */
 function autoGuide(){return '<details class="dvset dvguide"><summary>Tout automatique en montant dans la voiture</summary><ol>'+
