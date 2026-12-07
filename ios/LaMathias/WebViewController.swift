@@ -1,4 +1,5 @@
 import UIKit
+import UserNotifications
 import CoreLocation
 import MapKit
 import WidgetKit
@@ -101,6 +102,16 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         case "garage":
             Core.shared.rec.garage = (m["on"] as? Bool) ?? false
             Core.shared.rec.pushLive()
+        case "commute":
+            // 3.7 : réglages domicile ↔ travail
+            if let d = m["cfg"], let j = try? JSONSerialization.data(withJSONObject: d), let c = try? JSONDecoder().decode(Commute.Cfg.self, from: j) {
+                Commute.shared.cfg = c; Commute.shared.apply()
+                if c.on { UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in } }
+            }
+            if (m["test"] as? Bool) == true { Commute.shared.tick(force: true) }
+        case "geo":
+            let id = (m["id"] as? String) ?? ""
+            Commute.shared.search((m["q"] as? String) ?? "") { r in Core.shared.js("window.LMN&&LMN.geo&&LMN.geo(" + Core.json(["id": id, "r": r]) + ")") }
         case "log":
             // 2.100 : journal de connexion
             if (m["clear"] as? Bool) == true { LMLog.clear() }

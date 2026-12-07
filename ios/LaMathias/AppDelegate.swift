@@ -13,7 +13,9 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
         else if launchOptions?[.location] != nil { why = "réveil par la position" }
         else if application.applicationState == .background { why = "réveil en arrière-plan" }
         LMLog.add("— Lancement de l'appli : " + why)
+        Commute.shared.register()
         Core.shared.start()
+        Commute.shared.apply()
         LMHook.start = { Core.shared.rec.forceStart() }
         UNUserNotificationCenter.current().delegate = self
         let w = UIWindow(frame: UIScreen.main.bounds)
@@ -29,6 +31,12 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
         let p = (url.host ?? "") + url.path
         Core.shared.js("window.LMN&&LMN.open&&LMN.open('\(p.replacingOccurrences(of: "'", with: ""))')")
         return true
+    }
+
+    /// 3.7 : toucher une notification de trajet → temps de trajet tout de suite
+    func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse, withCompletionHandler completionHandler: @escaping () -> Void) {
+        if response.notification.request.content.userInfo["commute"] != nil { Commute.shared.tick(force: true) }
+        completionHandler()
     }
 
     func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification, withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {

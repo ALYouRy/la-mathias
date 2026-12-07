@@ -138,6 +138,7 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
         if Date().timeIntervalSince(lastSig) < 60 { return }
         lastSig = Date()
         LMLog.add("Réveil par la position (l'iPhone bouge) → relance du boîtier")
+        Commute.shared.tick(force: false)
         obd.reconnectSaved()
     }
     func locationManager(_ m: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
@@ -165,7 +166,7 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
         }
     }
 
-    @objc private func appActive() { foreground = true; applyLoc(); if trip == nil { LiveAct.shared.ensureStandby(standbyState()) } }
+    @objc private func appActive() { foreground = true; applyLoc(); Commute.shared.tick(force: false); Commute.shared.apply(); if trip == nil { LiveAct.shared.ensureStandby(standbyState()) } }
     @objc private func appBackground() { foreground = false; applyLoc() }
     private var foreground = false
     private func applyLoc() {

@@ -188,6 +188,13 @@ button{font:inherit;color:inherit}
    icône + petit texte à gauche de la caméra, libellé + grande valeur à droite, tout centré verticalement */
 .isl .nl,.isl .nr{display:none}
 .eco[data-t]{cursor:pointer}
+.cm-on{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;margin:8px 0}
+.cm-p{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06)}.cm-p span{min-width:0}.cm-p b{display:block;font-size:14px}.cm-p small{display:block;font-size:12px;opacity:.65;overflow:hidden;text-overflow:ellipsis}.cm-p .btn{flex-shrink:0;padding:8px 12px}
+.cm-t{margin:10px 0}.cm-h,.cm-r{display:grid;grid-template-columns:44px 1fr 1fr;gap:8px;align-items:center;margin:4px 0}.cm-h small{font-size:11px;opacity:.6;text-align:center}.cm-r b{font-size:13px}
+.cm-r input{font-size:15px;padding:7px 8px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#fff;width:100%;box-sizing:border-box}
+.cm-l{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}.cm-l span{font-size:13px;opacity:.75;margin-right:4px}
+.chipb{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#fff;border-radius:999px;padding:6px 10px;font:inherit;font-size:12.5px}.chipb[aria-pressed=true]{background:rgba(0,229,255,.18);border-color:#00e5ff;color:#00e5ff}
+.cm-res{display:flex;flex-direction:column;gap:8px;margin-top:8px}
 .fh-top{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin:4px 0 12px}.fh-top b{display:block;font-size:24px;font-weight:800}.fh-top small{font-size:11.5px;opacity:.6}
 .fh-l{display:flex;flex-direction:column;gap:8px}.fh-r{display:flex;justify-content:space-between;gap:10px;text-align:left;width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:11px 12px;color:inherit;font:inherit}
 .fh-a{min-width:0}.fh-a b{display:block;font-size:14.5px}.fh-a small{display:block;font-size:12px;opacity:.65;margin-top:2px}.fh-a .fh-c{opacity:.9;color:#34d17a}.fh-a .fh-c.odd{color:#ffb020}
@@ -1032,7 +1039,7 @@ var KEY='sandero-phone-1';
 var db={trips:{},fills:{},snap:null,favs:{},tracks:{},details:{},tags:{}};
 var sample=false,mOff=0,TAB='car';
 try{TAB=localStorage.getItem('sandero-phone-tab')||'car'}catch(e){}
-var APP_V='3.6';
+var APP_V='3.7';
 /* mise à jour automatique : compare la version en ligne et recharge si elle a changé */
 function updCheck(){
   if(!window.fetch||location.protocol.indexOf('http')!==0)return;
@@ -4418,6 +4425,7 @@ function setHtml(D,L){
   h+='<div class="card sgc"><h2>Animation de démarrage</h2>'+
     segRow('splash','Style','',[['3d','Voiture 3D'],['neon','Néon'],['off','Aucune']])+
     segRow('flash','Appel de phares à la fin','',ONOFF)+'</div>';
+  if(typeof NAT!=='undefined'&&NAT)h+=cmCard();
   h+='<div class="card sgc"><h2>Dynamic Island</h2>'+
     (typeof NAT!=='undefined'&&NAT?'<p class="note">Widgets de l’écran d’accueil : '+(WGT.ok===true?'✓ prêts, appuie longuement sur l’écran d’accueil › + › La Mathias':WGT.ok===false?'✗ indisponibles (SideStore n’a pas créé la zone partagée)':'vérification…')+'</p>':'')+
     (typeof NAT!=='undefined'&&NAT?segRow('keepAct','Widget toujours prêt','Le widget reste sur l’écran verrouillé entre deux trajets (autonomie, dernier trajet) : comme ça il s’affiche sur CarPlay dès que tu démarres, même sans ouvrir l’appli.',ONOFF):'')+
@@ -4447,7 +4455,7 @@ function setHtml(D,L){
     '<div class="sbtns"><button type="button" class="btn ghost" id="sreset">Remettre les réglages par défaut</button></div></div>';
   return h;
 }
-function setWire(){var lg=$('#lmlog');if(lg)lg.onclick=function(){natPost({op:'log'})};var it=$('#isltest');if(it)it.onclick=function(){NATIT=0;natPost({op:'islandTest'});setTimeout(function(){if(!NATIT)sheetOpen('Test Dynamic Island','<p class="note" style="font-size:15px;line-height:1.5">La partie iPhone de La Mathias n’est pas à jour. Ouvre <b>SideStore</b> › <b>My Apps</b> et touche <b>Update</b> sur La Mathias (version 1.0.15 ou plus), en gardant les extensions si on te le demande. Puis réessaie.</p>')},2500)};
+function setWire(){try{cmWire()}catch(e){}var lg=$('#lmlog');if(lg)lg.onclick=function(){natPost({op:'log'})};var it=$('#isltest');if(it)it.onclick=function(){NATIT=0;natPost({op:'islandTest'});setTimeout(function(){if(!NATIT)sheetOpen('Test Dynamic Island','<p class="note" style="font-size:15px;line-height:1.5">La partie iPhone de La Mathias n’est pas à jour. Ouvre <b>SideStore</b> › <b>My Apps</b> et touche <b>Update</b> sur La Mathias (version 1.0.15 ou plus), en gardant les extensions si on te le demande. Puis réessaie.</p>')},2500)};
   Array.prototype.forEach.call(document.querySelectorAll('.seg button[data-k]'),function(b){b.onclick=function(){
     var k=b.getAttribute('data-k'),v=b.getAttribute('data-v'),d=SDEF[k];
     SET[k]=typeof d==='boolean'?v==='true':typeof d==='number'?+v:v;if(k==='accent')SET.harm='';setSave();
@@ -4456,7 +4464,7 @@ function setWire(){var lg=$('#lmlog');if(lg)lg.onclick=function(){natPost({op:'l
     if((k==='isl'&&SET.isl)||(k==='nisl'&&SET.nisl))island({icon:'check',pop:true,tone:'good',title:'Animations activées',sub:'Dynamic Island',ms:1600});
   }});
   var pr=$('#sprice');if(pr)pr.onchange=function(){var v=parseFloat(String(pr.value).replace(',','.'));SET.price=v>0&&v<10?Math.round(v*1000)/1000:0;setSave();toast(SET.price?'Prix : '+f2(SET.price)+' €/L':'Prix de l’autoradio utilisé')};
-  $('#islt').onclick=function(){if(!SET.isl){toast('Active d’abord les animations.');return}var S=data().snap;island({icon:'car',tone:'info',title:(S&&S.name&&S.name!=='Sandero'?S.name:'La Mathias'),sub:'Ceci est un test',right:S&&S.range!=null?fi(Math.round(S.range/5)*5)+' km':'',ms:2400})};
+  if($('#islt'))$('#islt').onclick=function(){if(!SET.isl){toast('Active d’abord les animations.');return}var S=data().snap;island({icon:'car',tone:'info',title:(S&&S.name&&S.name!=='Sandero'?S.name:'La Mathias'),sub:'Ceci est un test',right:S&&S.range!=null?fi(Math.round(S.range/5)*5)+' km':'',ms:2400})};
   $('#sscan').onclick=scan;
   $('#sexp').onclick=function(){
     var ls={};for(var q=0;q<localStorage.length;q++){var lk=localStorage.key(q);if(/^sandero-/.test(lk)&&lk!=='sandero-phone-1')ls[lk]=localStorage.getItem(lk)}
@@ -5268,6 +5276,8 @@ function tyreSheet(){
 var NATIT=0,NAT=!!(window.LM_NATIVE&&window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.lm),NATL=null,NATCB={},NATID=0,NATF=null,NATB=0;
 function natPost(o){try{window.webkit.messageHandlers.lm.postMessage(o)}catch(e){}}
 window.LMN={
+  geo:function(o){try{cmGeo(o)}catch(e){}},
+  commuteRes:function(o){var e=$('#cmres');if(e)e.textContent=(o.dir==='go'?'Aller : ':'Retour : ')+o.body;else toast((o.dir==='go'?'Travail : ':'Maison : ')+o.min+' min',4000)},
   log:function(o){var L=(o&&o.lines)||[],txt=L.slice().reverse().join('\n');
     sheetOpen('Journal de connexion','<p class="note">Ce que l’appli a fait avec le boîtier, du plus récent au plus ancien. Si un trajet ne démarre pas, fais une capture de cette page juste après et envoie-la.</p><p class="note">'+esc((o&&o.st)||'')+'</p><pre class="lmlog">'+esc(txt||'Rien pour l’instant.')+'</pre><div class="sbtns"><button type="button" class="btn ghost" id="lmcopy">Copier</button><button type="button" class="btn ghost" id="lmclr">Effacer</button></div>');
     var c=$('#lmcopy');if(c)c.onclick=function(){try{navigator.clipboard.writeText(txt);toast('Journal copié')}catch(e){}};var x=$('#lmclr');if(x)x.onclick=function(){natPost({op:'log',clear:true})}},
@@ -5354,6 +5364,32 @@ function fillEdit(t){var D=db;D.fills=D.fills||{};var f=t!=null?D.fills[t]:null,
     o.t=nt;o.litres=L?Math.round(L*100)/100:null;o.price=P?Math.round(P*1000)/1000:null;o.full=$('#fef').checked;D.fills[nt]=o;save();toast(f?'Plein modifié':'Plein ajouté');fillHist()}}
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('[data-fh]');if(a){e.preventDefault();fillHist();return}
   var b=e.target.closest&&e.target.closest('[data-fe]');if(b){e.preventDefault();fillEdit(+b.getAttribute('data-fe'))}},true);
+/* ---------- 3.7 : domicile ↔ travail — notification avec le temps de trajet Apple Plans (trafic du moment) ---------- */
+var CMK='sandero-commute',CMD=['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'],CMW=[2,3,4,5,6,7,1];
+function cmGet(){var c=null;try{c=JSON.parse(localStorage.getItem(CMK)||'null')}catch(e){}
+  if(!c)c={on:false,home:null,work:null,lead:10,days:CMD.map(function(_,i){return i<5?{go:'09:50',back:i===2?'18:00':'19:00'}:{go:'',back:''}})};return c}
+function cmSave(c){try{localStorage.setItem(CMK,JSON.stringify(c))}catch(e){}cmSend(c)}
+function cmSend(c,test){c=c||cmGet();var slots=[];c.days.forEach(function(d,i){[['go',d.go],['back',d.back]].forEach(function(x){var m=/^(\d{1,2}):(\d{2})$/.exec(x[1]||'');if(m)slots.push({dow:CMW[i],h:+m[1],m:+m[2],dir:x[0]})})});
+  natPost({op:'commute',test:!!test,cfg:{on:!!c.on,home:c.home,work:c.work,slots:slots,lead:c.lead||10}})}
+function cmCard(){var c=cmGet(),pl=function(k,lab){var p=c[k];return '<div class="cm-p"><span><b>'+lab+'</b><small>'+(p?esc(p.label):'pas encore choisi')+'</small></span><button type="button" class="btn ghost" data-cmp="'+k+'">'+(p?'Changer':'Choisir')+'</button></div>'};
+  return '<div class="card sgc" id="cmcard"><h2>Domicile ↔ travail</h2><p class="note">Avant chaque départ, une notification te donne le temps de trajet avec les bouchons du moment (Apple Plans), et l’écart avec d’habitude.</p>'+
+    '<label class="cm-on"><input type="checkbox" id="cmon"'+(c.on?' checked':'')+'> Activer les notifications de trajet</label>'+pl('home','🏠 Domicile')+pl('work','🏢 Travail')+
+    '<div class="cm-t"><div class="cm-h"><span></span><small>Aller</small><small>Retour</small></div>'+c.days.map(function(d,i){return '<div class="cm-r"><b>'+CMD[i]+'</b><input type="time" data-cmd="'+i+'" data-k="go" value="'+(d.go||'')+'"><input type="time" data-cmd="'+i+'" data-k="back" value="'+(d.back||'')+'"></div>'}).join('')+'</div>'+
+    '<div class="cm-l"><span>Prévenir</span>'+[5,10,15,20,30].map(function(n){return '<button type="button" class="chipb" data-cml="'+n+'" aria-pressed="'+(c.lead===n)+'">'+n+' min avant</button>'}).join('')+'</div>'+
+    '<p class="note">Laisse une case vide pour un jour sans trajet. iOS réveille l’appli un peu avant pour calculer le temps ; s’il ne le fait pas à temps, la notification arrive quand même à l’heure : touche-la pour le temps en direct.</p>'+
+    '<div class="dvbtns"><button type="button" class="btn ghost" id="cmtest">Tester maintenant</button></div><p class="note" id="cmres"></p></div>'}
+function cmWire(){var card=$('#cmcard');if(!card)return;var c=cmGet();
+  $('#cmon').onchange=function(){c=cmGet();c.on=this.checked;if(c.on&&(!c.home||!c.work))toast('Choisis ton domicile et ton travail.');cmSave(c)};
+  card.querySelectorAll('[data-cmd]').forEach(function(inp){inp.onchange=function(){c=cmGet();c.days[+inp.getAttribute('data-cmd')][inp.getAttribute('data-k')]=inp.value||'';cmSave(c)}});
+  card.querySelectorAll('[data-cml]').forEach(function(b){b.onclick=function(){c=cmGet();c.lead=+b.getAttribute('data-cml');cmSave(c);card.querySelectorAll('[data-cml]').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))})}});
+  card.querySelectorAll('[data-cmp]').forEach(function(b){b.onclick=function(){cmPick(b.getAttribute('data-cmp'))}});
+  $('#cmtest').onclick=function(){c=cmGet();if(!c.home||!c.work){toast('Choisis d’abord ton domicile et ton travail.');return}$('#cmres').textContent='Calcul avec Apple Plans…';cmSend(c,true)}}
+var CMQ={};
+function cmPick(k){sheetOpen(k==='home'?'Mon domicile':'Mon travail','<div class="calf"><label>Adresse ou lieu<input type="text" id="cmq" placeholder="ex. 12 rue de la République, Marseille" autocomplete="off"></label></div><div id="cmr" class="cm-res"></div>');
+  var q=$('#cmq'),t=null;q.focus();q.oninput=function(){clearTimeout(t);var v=q.value.trim();if(v.length<3){$('#cmr').innerHTML='';return}t=setTimeout(function(){var id='g'+Date.now();CMQ[id]=k;natPost({op:'geo',id:id,q:v})},350)}}
+function cmGeo(o){var k=CMQ[o.id];if(!k||!$('#cmr'))return;var R=o.r||[];
+  $('#cmr').innerHTML=R.length?R.map(function(x,i){return '<button type="button" class="fh-r" data-cmi="'+i+'"><div class="fh-a"><b>'+esc(x.name)+'</b><small>'+esc(x.addr||'')+'</small></div></button>'}).join(''):'<p class="note">Aucun résultat.</p>';
+  $('#cmr').querySelectorAll('[data-cmi]').forEach(function(b){b.onclick=function(){var x=R[+b.getAttribute('data-cmi')],c=cmGet();c[k]={lat:x.lat,lon:x.lon,label:x.name+(x.addr&&x.addr!==x.name?' · '+x.addr:'')};cmSave(c);sheetClose();render()}})}
 function natLive(o){
   if(GAR.on)try{garIngest(o)}catch(e){}
   var was=OBD.ok;OBD.ok=o.st==='ok';OBD.st=o.st;OBD.can=!!o.can;OBD.err=o.st==='ok'?'':(o.err||'');OBD.dev=o.name?{name:o.name}:null;
@@ -5410,7 +5446,7 @@ function natPickDraw(){
   el.innerHTML=h;var r=$('#natre');if(r)r.onclick=natScan;
   Array.prototype.forEach.call(el.querySelectorAll('[data-id]'),function(b){b.onclick=function(){natPost({op:'pick',id:b.getAttribute('data-id')});sheetClose();island({icon:'check',tone:'good',title:'Connexion…',sub:b.querySelector('b').textContent,ms:2500,fallback:1})}});
 }
-if(NAT){var s0=drvSet();natPost({op:'hello',set:{disp:s0.disp,k:s0.k,redline:s0.redline,endMin:s0.endMin,price:(function(){try{return priceOf(db.snap)||0}catch(e){return 0}})()}});setTimeout(function(){natPost({op:'trips'})},1500);setTimeout(natFuel,2500);setTimeout(function(){natPost({op:'set',keepAct:SET.keepAct!==false})},2700);setTimeout(widgetSync,3200)}
+if(NAT){var s0=drvSet();natPost({op:'hello',set:{disp:s0.disp,k:s0.k,redline:s0.redline,endMin:s0.endMin,price:(function(){try{return priceOf(db.snap)||0}catch(e){return 0}})()}});setTimeout(function(){natPost({op:'trips'})},1500);setTimeout(natFuel,2500);setTimeout(function(){natPost({op:'set',keepAct:SET.keepAct!==false})},2700);setTimeout(widgetSync,3200);setTimeout(function(){try{if(cmGet().on)cmSend()}catch(e){}},3600)}
 
 
 /* ---------- 2.61 : écran GPS en direct, avec toute la conso ---------- */

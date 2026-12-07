@@ -1,5 +1,16 @@
 [
  {
+  "v": "3.7",
+  "date": "2026-12-07",
+  "title": "Domicile ↔ travail",
+  "notes": [
+   "Choisis ton domicile, ton travail et tes horaires (aller et retour, jour par jour)",
+   "Une notification avant chaque départ avec le temps de trajet et les bouchons du moment (Apple Plans)",
+   "Elle te dit aussi si c’est plus long ou plus court que d’habitude",
+   "Mise à jour de l’appli à installer avec « Keep App Extensions »"
+  ]
+ },
+ {
   "v": "3.6",
   "date": "2026-12-06",
   "title": "Autonomie corrigée",

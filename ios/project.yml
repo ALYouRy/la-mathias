@@ -27,6 +27,8 @@ targets:
         UIBackgroundModes:
           - bluetooth-central
           - location
+          - fetch
+        BGTaskSchedulerPermittedIdentifiers: [fr.lamathias.app.commute]
         NSBluetoothAlwaysUsageDescription: "La Mathias se connecte à ton boîtier OBD pour enregistrer tes trajets et la consommation de la voiture."
         NSLocationWhenInUseUsageDescription: "La Mathias enregistre le tracé de tes trajets."
         NSLocationAlwaysAndWhenInUseUsageDescription: "Choisis « Toujours » : La Mathias enregistre le tracé de tes trajets même téléphone verrouillé, uniquement quand la voiture est connectée."
