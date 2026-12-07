@@ -191,7 +191,7 @@ button{font:inherit;color:inherit}
 .cm-on{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;margin:8px 0}
 .cm-p{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06)}.cm-p span{min-width:0}.cm-p b{display:block;font-size:14px}.cm-p small{display:block;font-size:12px;opacity:.65;overflow:hidden;text-overflow:ellipsis}.cm-p .btn{flex-shrink:0;padding:8px 12px}
 .cm-t{margin:10px 0}.cm-h,.cm-r{display:grid;grid-template-columns:44px 1fr 1fr;gap:8px;align-items:center;margin:4px 0}.cm-h small{font-size:11px;opacity:.6;text-align:center}.cm-r b{font-size:13px}
-.cm-r input{font-size:15px;padding:7px 8px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#fff;width:100%;box-sizing:border-box}
+.cm-s{display:flex;gap:4px}.cm-s select{flex:1;min-width:0;font-size:15px;padding:7px 6px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#fff;-webkit-appearance:none;appearance:none;text-align:center}.cm-s select:disabled{opacity:.35}
 .cm-l{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}.cm-l span{font-size:13px;opacity:.75;margin-right:4px}
 .chipb{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#fff;border-radius:999px;padding:6px 10px;font:inherit;font-size:12.5px}.chipb[aria-pressed=true]{background:rgba(0,229,255,.18);border-color:#00e5ff;color:#00e5ff}
 .cm-res{display:flex;flex-direction:column;gap:8px;margin-top:8px}
@@ -1039,7 +1039,7 @@ var KEY='sandero-phone-1';
 var db={trips:{},fills:{},snap:null,favs:{},tracks:{},details:{},tags:{}};
 var sample=false,mOff=0,TAB='car';
 try{TAB=localStorage.getItem('sandero-phone-tab')||'car'}catch(e){}
-var APP_V='3.7';
+var APP_V='3.8';
 /* mise à jour automatique : compare la version en ligne et recharge si elle a changé */
 function updCheck(){
   if(!window.fetch||location.protocol.indexOf('http')!==0)return;
@@ -5371,16 +5371,22 @@ function cmGet(){var c=null;try{c=JSON.parse(localStorage.getItem(CMK)||'null')}
 function cmSave(c){try{localStorage.setItem(CMK,JSON.stringify(c))}catch(e){}cmSend(c)}
 function cmSend(c,test){c=c||cmGet();var slots=[];c.days.forEach(function(d,i){[['go',d.go],['back',d.back]].forEach(function(x){var m=/^(\d{1,2}):(\d{2})$/.exec(x[1]||'');if(m)slots.push({dow:CMW[i],h:+m[1],m:+m[2],dir:x[0]})})});
   natPost({op:'commute',test:!!test,cfg:{on:!!c.on,home:c.home,work:c.work,slots:slots,lead:c.lead||10}})}
+/* 3.8 : heures à la française (0 h à 23 h), sans AM/PM quel que soit le réglage de l'iPhone */
+function cmSel(i,k,v){var m=/^(\d{1,2}):(\d{2})$/.exec(v||''),H=m?+m[1]:null,M=m?+m[2]:null,o='<span class="cm-s"><select data-cmh="'+i+'" data-k="'+k+'"><option value="">—</option>';
+  for(var h=0;h<24;h++)o+='<option value="'+h+'"'+(h===H?' selected':'')+'>'+h+' h</option>';o+='</select><select data-cmm="'+i+'" data-k="'+k+'"'+(H==null?' disabled':'')+'>';
+  for(var mm=0;mm<60;mm+=5)o+='<option value="'+mm+'"'+(M!=null&&mm===M-M%5?' selected':'')+'>'+('0'+mm).slice(-2)+'</option>';return o+'</select></span>'}
 function cmCard(){var c=cmGet(),pl=function(k,lab){var p=c[k];return '<div class="cm-p"><span><b>'+lab+'</b><small>'+(p?esc(p.label):'pas encore choisi')+'</small></span><button type="button" class="btn ghost" data-cmp="'+k+'">'+(p?'Changer':'Choisir')+'</button></div>'};
   return '<div class="card sgc" id="cmcard"><h2>Domicile ↔ travail</h2><p class="note">Avant chaque départ, une notification te donne le temps de trajet avec les bouchons du moment (Apple Plans), et l’écart avec d’habitude.</p>'+
     '<label class="cm-on"><input type="checkbox" id="cmon"'+(c.on?' checked':'')+'> Activer les notifications de trajet</label>'+pl('home','🏠 Domicile')+pl('work','🏢 Travail')+
-    '<div class="cm-t"><div class="cm-h"><span></span><small>Aller</small><small>Retour</small></div>'+c.days.map(function(d,i){return '<div class="cm-r"><b>'+CMD[i]+'</b><input type="time" data-cmd="'+i+'" data-k="go" value="'+(d.go||'')+'"><input type="time" data-cmd="'+i+'" data-k="back" value="'+(d.back||'')+'"></div>'}).join('')+'</div>'+
+    '<div class="cm-t"><div class="cm-h"><span></span><small>Aller</small><small>Retour</small></div>'+c.days.map(function(d,i){return '<div class="cm-r"><b>'+CMD[i]+'</b>'+cmSel(i,'go',d.go)+cmSel(i,'back',d.back)+'</div>'}).join('')+'</div>'+
     '<div class="cm-l"><span>Prévenir</span>'+[5,10,15,20,30].map(function(n){return '<button type="button" class="chipb" data-cml="'+n+'" aria-pressed="'+(c.lead===n)+'">'+n+' min avant</button>'}).join('')+'</div>'+
     '<p class="note">Laisse une case vide pour un jour sans trajet. iOS réveille l’appli un peu avant pour calculer le temps ; s’il ne le fait pas à temps, la notification arrive quand même à l’heure : touche-la pour le temps en direct.</p>'+
     '<div class="dvbtns"><button type="button" class="btn ghost" id="cmtest">Tester maintenant</button></div><p class="note" id="cmres"></p></div>'}
 function cmWire(){var card=$('#cmcard');if(!card)return;var c=cmGet();
   $('#cmon').onchange=function(){c=cmGet();c.on=this.checked;if(c.on&&(!c.home||!c.work))toast('Choisis ton domicile et ton travail.');cmSave(c)};
-  card.querySelectorAll('[data-cmd]').forEach(function(inp){inp.onchange=function(){c=cmGet();c.days[+inp.getAttribute('data-cmd')][inp.getAttribute('data-k')]=inp.value||'';cmSave(c)}});
+  card.querySelectorAll('[data-cmh],[data-cmm]').forEach(function(sel){sel.onchange=function(){var i=sel.getAttribute('data-cmh')||sel.getAttribute('data-cmm'),k=sel.getAttribute('data-k'),
+      hs=card.querySelector('[data-cmh="'+i+'"][data-k="'+k+'"]'),ms=card.querySelector('[data-cmm="'+i+'"][data-k="'+k+'"]');c=cmGet();
+      if(hs.value===''){c.days[+i][k]='';ms.disabled=true}else{ms.disabled=false;c.days[+i][k]=('0'+hs.value).slice(-2)+':'+('0'+ms.value).slice(-2)}cmSave(c)}});
   card.querySelectorAll('[data-cml]').forEach(function(b){b.onclick=function(){c=cmGet();c.lead=+b.getAttribute('data-cml');cmSave(c);card.querySelectorAll('[data-cml]').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))})}});
   card.querySelectorAll('[data-cmp]').forEach(function(b){b.onclick=function(){cmPick(b.getAttribute('data-cmp'))}});
   $('#cmtest').onclick=function(){c=cmGet();if(!c.home||!c.work){toast('Choisis d’abord ton domicile et ton travail.');return}$('#cmres').textContent='Calcul avec Apple Plans…';cmSend(c,true)}}
