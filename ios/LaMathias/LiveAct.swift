@@ -60,6 +60,7 @@ final class LiveAct {
     private var pending: TripAttributes.ContentState?
     private var flushQueued = false
     private var nUpd = 0, nT = Date()
+    private var tokens = 8.0, tokT = Date()
 
     private func big(_ s: TripAttributes.ContentState, _ o: TripAttributes.ContentState?) -> Bool {
         guard let o = o else { return true }
@@ -81,13 +82,19 @@ final class LiveAct {
     private func flush() {
         guard let s = pending, let a = act else { return }
         if inFlight { return }
-        let dt = Date().timeIntervalSince(last)
-        let wait = (big(s, lastState) ? 0.8 : 1.2) - dt
+        // 4.4 : iOS accorde un quota de mises à jour ; en envoyant ~1 / s il était épuisé après quelques
+        // minutes et CarPlay devenait très lent. Seau de jetons : 8 envois rapides d'avance, puis 1 jeton
+        // toutes les 3,5 s (~17 / min), un rythme qu'iOS tient sur la durée.
+        let now = Date()
+        tokens = min(8, tokens + now.timeIntervalSince(tokT) / 3.5); tokT = now
+        let dt = now.timeIntervalSince(last)
+        var wait = (big(s, lastState) ? 1.2 : 4.0) - dt
+        if tokens < 1 { wait = max(wait, (1 - tokens) * 3.5) }
         if wait > 0 {
             if !flushQueued { flushQueued = true; DispatchQueue.main.asyncAfter(deadline: .now() + wait) { self.flushQueued = false; self.flush() } }
             return
         }
-        pending = nil; inFlight = true; last = Date(); lastState = s
+        pending = nil; inFlight = true; last = Date(); lastState = s; tokens -= 1
         nUpd += 1
         if Date().timeIntervalSince(nT) >= 60 { LMLog.add("Widget : \(nUpd) mises à jour envoyées en 1 min" + (CarLink.connected ? " (CarPlay branché)" : "")); nUpd = 0; nT = Date() }
         Task(priority: .userInitiated) {

@@ -1,5 +1,14 @@
 [
  {
+  "v": "4.4",
+  "date": "2026-12-08",
+  "title": "CarPlay fluide sur la durée",
+  "notes": [
+   "Le widget CarPlay ne ralentit plus après quelques minutes de route",
+   "Mise à jour à installer dans SideStore (garde « Keep App Extensions »)"
+  ]
+ },
+ {
   "v": "4.3",
   "date": "2026-12-08",
   "title": "Choisir la conso de l’autonomie",
