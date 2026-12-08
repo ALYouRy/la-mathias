@@ -1,5 +1,14 @@
 [
  {
+  "v": "4.2",
+  "date": "2026-12-08",
+  "title": "Modifier un plein partout",
+  "notes": [
+   "Touche un plein dans la carte « Conso réelle » pour changer ses litres ou sa conso",
+   "Écran Carburant : champ facultatif pour la conso affichée par la voiture"
+  ]
+ },
+ {
   "v": "4.1",
   "date": "2026-12-07",
   "title": "Conso réelle à la pompe",

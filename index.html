@@ -972,6 +972,7 @@ button{font:inherit;color:inherit}
 .gg3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 4px;text-align:center}.gg3 b{display:block;font-size:21px;font-variant-numeric:tabular-nums}.gg3 small{font-size:11px;color:var(--fg-3)}
 .gpan canvas{width:100%;height:42px;margin:6px 0 2px}.gline{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;font-size:12.5px;color:var(--fg-3)}.gline b{color:var(--fg);font-size:14px}.gline.g2{margin-top:4px;color:#9be7b4}
 .gh u{display:block;text-decoration:none;font-size:10.5px;color:var(--fg-3);margin-top:3px}
+.fe-t{cursor:pointer}.fe-t:active{opacity:.6}
 </style>
 </head>
 <body>
@@ -1039,7 +1040,7 @@ var KEY='sandero-phone-1';
 var db={trips:{},fills:{},snap:null,favs:{},tracks:{},details:{},tags:{}};
 var sample=false,mOff=0,TAB='car';
 try{TAB=localStorage.getItem('sandero-phone-tab')||'car'}catch(e){}
-var APP_V='4.1';
+var APP_V='4.2';
 /* mise à jour automatique : compare la version en ligne et recharge si elle a changé */
 function updCheck(){
   if(!window.fetch||location.protocol.indexOf('http')!==0)return;
@@ -1327,7 +1328,7 @@ function realCard(){
     h+='<h3>Entre deux pleins complets</h3><div class="det">';
     I.slice(0,6).forEach(function(x){
       var pc=x.obdC?Math.round((x.real-x.obdC)/x.obdC*100):null;
-      h+='<div'+(x.odd?' class="odd"':'')+'><span>'+SD.format(new Date(x.a))+' → '+SD.format(new Date(x.b))+'<br><small>'+fi(x.km)+' km'+(x.rad?' (compteur autoradio)':'')+' · '+f1(x.lit)+' L'+(x.np?' · '+x.np+' plein'+(x.np>1?'s':'')+' partiel'+(x.np>1?'s':''):'')+'</small></span><b>'+f1(x.real)+' L/100'+(x.odd?'<small>valeur à vérifier</small>':x.obdC?'<small>autoradio '+f1(x.obdC)+(pc!=null?' · '+(pc>0?'+':pc<0?'−':'±')+Math.abs(pc)+' %':'')+'</small>':'')+'</b></div>';
+      h+='<div data-fe="'+x.b+'" class="fe-t'+(x.odd?' odd':'')+'"><span>'+SD.format(new Date(x.a))+' → '+SD.format(new Date(x.b))+'<br><small>'+fi(x.km)+' km'+(x.rad?' (compteur autoradio)':'')+' · '+f1(x.lit)+' L'+(x.np?' · '+x.np+' plein'+(x.np>1?'s':'')+' partiel'+(x.np>1?'s':''):'')+'</small></span><b>'+f1(x.real)+' L/100'+(x.odd?'<small>valeur à vérifier</small>':x.obdC?'<small>autoradio '+f1(x.obdC)+(pc!=null?' · '+(pc>0?'+':pc<0?'−':'±')+Math.abs(pc)+' %':'')+'</small>':'')+'</b></div>';
     });
     h+='</div>';
   }else{
@@ -1335,8 +1336,8 @@ function realCard(){
     h+='<p class="note" style="margin-top:0">'+(nf<2?'Il faut <b>deux pleins complets</b> pour calculer ta vraie conso (pour l’instant : '+nf+').':'Pas encore assez de km entre deux pleins complets (30 km minimum), ou des litres manquants.')+'</p>';
   }
   h+='<h3>Derniers pleins</h3><div class="det">';
-  F.slice().reverse().slice(0,5).forEach(function(f){h+='<div><span>'+cap(DF.format(new Date(f.t)))+(f.kmSince!=null||f.estL!=null?'<br><small>'+(f.kmSince!=null?fi(f.kmSince)+' km depuis le plein complet précédent':'')+(f.kmSince!=null&&f.estL!=null?' · ':'')+(f.estL!=null?'autoradio : '+f1(f.estL)+' L consommés':'')+'</small>':'')+'</span><b>'+(f.litres!=null?f1(f.litres)+' L':'– L')+' · '+(f.full?'complet':'partiel')+(f.price>0?'<small>'+f.price.toFixed(3).replace('.',',')+' €/L'+(f.litres!=null?' · '+f2(f.litres*f.price)+' € payés':'')+'</small>':'')+'</b></div>'});
-  h+='</div><p class="note">Conso réelle calculée : litres mis ÷ km parcourus entre deux pleins complets. Quand l’autoradio envoie les km depuis le plein précédent, ils sont utilisés (trajets non synchronisés compris). Sinon, seuls les trajets synchronisés comptent. Les litres doivent avoir été saisis sur l’autoradio.</p></div>';
+  F.slice().reverse().slice(0,5).forEach(function(f){h+='<div data-fe="'+f.t+'" class="fe-t"><span>✏️ '+cap(DF.format(new Date(f.t)))+(f.kmSince!=null||f.estL!=null?'<br><small>'+(f.kmSince!=null?fi(f.kmSince)+' km depuis le plein complet précédent':'')+(f.kmSince!=null&&f.estL!=null?' · ':'')+(f.estL!=null?'autoradio : '+f1(f.estL)+' L consommés':'')+'</small>':'')+'</span><b>'+(f.litres!=null?f1(f.litres)+' L':'– L')+' · '+(f.full?'complet':'partiel')+(f.price>0?'<small>'+f.price.toFixed(3).replace('.',',')+' €/L'+(f.litres!=null?' · '+f2(f.litres*f.price)+' € payés':'')+'</small>':'')+'</b></div>'});
+  h+='</div><p class="note"><b>Touche un plein pour modifier ses litres ou sa conso réelle.</b> Conso réelle calculée : litres mis ÷ km parcourus entre deux pleins complets. Quand l’autoradio envoie les km depuis le plein précédent, ils sont utilisés (trajets non synchronisés compris). Sinon, seuls les trajets synchronisés comptent. Les litres doivent avoir été saisis sur l’autoradio.</p></div>';
   return h;
 }
 /* ---------- 2.6 : meilleure heure pour partir (par tranche de 30 min, trajets d'un favori) ---------- */
@@ -5039,16 +5040,16 @@ function snapUpdate(){var D=db;if(!D.snap)D.snap={name:'La Mathias',plate:'',pri
 function fillSheet(){
   var FI=fuelInfo(),S=drvSet(),last=FS.fillT?new Date(FS.fillT).toLocaleDateString('fr-FR',{day:'numeric',month:'long'}):null;
   sheetOpen('Carburant','<div class="flw"><div class="seg" id="flmode"><button type="button" data-m="full" aria-pressed="true">Plein complet</button><button type="button" data-m="part" aria-pressed="false">Plein partiel</button><button type="button" data-m="lvl" aria-pressed="false">Corriger le niveau</button></div>'+
-    '<div id="flf"><label class="fll">Litres mis à la pompe<input id="fll" type="text" inputmode="decimal" placeholder="ex. 38,5"></label><label class="fll">Prix au litre (€)<input id="flp" type="text" inputmode="decimal" placeholder="ex. '+f2(priceOf(db.snap)).replace(/,?0+$/,'')+'"></label></div>'+
+    '<div id="flf"><label class="fll">Litres mis à la pompe<input id="fll" type="text" inputmode="decimal" placeholder="ex. 38,5"></label><label class="fll">Prix au litre (€)<input id="flp" type="text" inputmode="decimal" placeholder="ex. '+f2(priceOf(db.snap)).replace(/,?0+$/,'')+'"></label><label class="fll" id="flrw">Conso réelle affichée par la voiture (L/100, facultatif)<input id="flr" type="text" inputmode="decimal" placeholder="ex. 5,8"></label></div>'+
     '<div id="flv" hidden><p class="note">Niveau actuel du réservoir ('+FI.tank+' L) :</p><div class="seg" id="fllv">'+[['.25','¼'],['.5','½'],['.75','¾'],['1','Plein']].map(function(x){return '<button type="button" data-lv="'+x[0]+'" aria-pressed="false">'+x[1]+'</button>'}).join('')+'</div><label class="fll">ou litres restants<input id="fllr" type="text" inputmode="decimal" placeholder="ex. 20"></label></div>'+
     '<p class="dverr" id="fle" hidden></p><button type="button" class="btn dvbig" id="flok">Valider le plein</button>'+
     '<div class="det" style="margin-top:14px">'+(FI.rem!=null?'<div><span>Dans le réservoir</span><b>'+f1(FI.rem)+' L · '+Math.round((FI.range||0)/5)*5+' km</b></div>':'')+(last?'<div><span>Dernier plein</span><b>'+last+' · '+fi(Math.round(FS.dist))+' km</b></div>':'')+'<div><span>Correction de la conso</span><b>× '+String(Math.round(S.k*100)/100).replace('.',',')+'</b></div></div><div class="dvbtns"><button type="button" class="btn ghost" data-fh="1">⛽ Historique des pleins</button></div>'+
-    '<p class="note">Plein complet avec les litres de la pompe : l’appli compare avec ce qu’elle a calculé et corrige toute seule sa conso. Fais-le deux fois de suite pour une conso juste. Les pleins rejoignent tes statistiques.</p></div>');
+    '<p class="note">Pour corriger un plein déjà enregistré (litres, prix, conso réelle) : <b>Historique des pleins</b>, puis touche le plein.</p></div>');
   var mode='full',noL=false,lv=null;
   var err=function(t){var e=$('#fle');e.textContent=t;e.hidden=false};
   Array.prototype.forEach.call(document.querySelectorAll('#flmode button'),function(b){b.onclick=function(){mode=b.getAttribute('data-m');noL=false;$('#fle').hidden=true;
     Array.prototype.forEach.call(document.querySelectorAll('#flmode button'),function(x){x.setAttribute('aria-pressed',String(x===b))});
-    $('#flf').hidden=mode==='lvl';$('#flv').hidden=mode!=='lvl';$('#flok').textContent=mode==='full'?'Valider le plein':mode==='part'?'Ajouter':'Valider le niveau'}});
+    $('#flf').hidden=mode==='lvl';$('#flrw').hidden=mode!=='full';$('#flv').hidden=mode!=='lvl';$('#flok').textContent=mode==='full'?'Valider le plein':mode==='part'?'Ajouter':'Valider le niveau'}});
   Array.prototype.forEach.call(document.querySelectorAll('#fllv button'),function(b){b.onclick=function(){lv=parseFloat(b.getAttribute('data-lv'));$('#fllr').value='';Array.prototype.forEach.call(document.querySelectorAll('#fllv button'),function(x){x.setAttribute('aria-pressed',String(x===b))})}});
   $('#fll').oninput=function(){if(noL){noL=false;$('#fle').hidden=true;$('#flok').textContent='Valider le plein'}};
   $('#flok').onclick=function(){
@@ -5065,7 +5066,9 @@ function fillSheet(){
       var real=L>3&&FS.fillT&&FS.level>=.99?L+FS.added:null;
       var doCal=real!=null&&S.kLock===false;
       if(FS.dist>30&&FS.used>0)FS.lastCons=(real!=null?real:FS.used)/FS.dist*100;
+      var RC=num('#flr');if(RC>0&&!(RC>=3&&RC<=15))return err('Conso étonnante : mets les L/100 (ex. 5,8), pas les litres.');
       db.fills=db.fills||{};db.fills[now]={t:now,litres:L>0?Math.round(L*10)/10:null,full:true,kmSince:FS.fillT&&FS.dist>0?Math.round(FS.dist):null,estL:FS.fillT&&FS.used>0?Math.round(FS.used*100)/100:null,price:PR};
+      if(RC>0){db.fills[now].realC=Math.round(RC*10)/10;doCal=true}
       FS.fillT=now;FS.used=0;FS.dist=0;FS.level=1;FS.added=0;
       if(doCal)try{pumpCal(true)}catch(e){}
     }
