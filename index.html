@@ -1040,7 +1040,7 @@ var KEY='sandero-phone-1';
 var db={trips:{},fills:{},snap:null,favs:{},tracks:{},details:{},tags:{}};
 var sample=false,mOff=0,TAB='car';
 try{TAB=localStorage.getItem('sandero-phone-tab')||'car'}catch(e){}
-var APP_V='4.2';
+var APP_V='4.3';
 /* mise à jour automatique : compare la version en ligne et recharge si elle a changé */
 function updCheck(){
   if(!window.fetch||location.protocol.indexOf('http')!==0)return;
@@ -4268,7 +4268,7 @@ function render(){
   if(S&&!sample&&S===db.snap){try{snapUpdate()}catch(e){}}
   if(S&&S.rem!=null){
     var pct=Math.max(0,Math.min(1,S.rem/(S.tank||50))),st=pct<.09?'bad':pct<SET.low/100?'warn':'';
-    h+='<div class="card"><h2>Réservoir</h2><div class="fu"><div><b>'+(S.range!=null?cu(Math.round(S.range/5)*5,'i'):'–')+'</b><small>km d’autonomie · '+(S.measured?'mesurée':'estimée')+'</small></div><div class="r"><b>'+cu(S.rem,'1')+'</b><small>litres restants</small></div></div><div class="bar" data-s="'+st+'"><i style="transform:scaleX('+pct.toFixed(3)+')"></i></div>'+nextFill(S,L)+'<p class="note">'+(typeof NAT!=='undefined'&&NAT?'Autonomie calculée avec '+esc(fuelInfo().src)+' ('+f1(fuelInfo().cons)+' L/100) · mis à jour '+ago(S.t):'Valeurs au moment de la dernière synchro ('+ago(S.t)+')')+'.</p></div>';
+    h+='<div class="card"><h2>Réservoir</h2><div class="fu"><div><b>'+(S.range!=null?cu(Math.round(S.range/5)*5,'i'):'–')+'</b><small>km d’autonomie · '+(S.measured?'mesurée':'estimée')+'</small></div><div class="r"><b>'+cu(S.rem,'1')+'</b><small>litres restants</small></div></div><div class="bar" data-s="'+st+'"><i style="transform:scaleX('+pct.toFixed(3)+')"></i></div>'+nextFill(S,L)+'<p class="note">'+(typeof NAT!=='undefined'&&NAT?'<span data-cons="1" class="fe-t">Autonomie calculée avec '+esc(fuelInfo().src)+' (<b>'+f1(fuelInfo().cons)+' L/100</b> ✏️)</span> · mis à jour '+ago(S.t):'Valeurs au moment de la dernière synchro ('+ago(S.t)+')')+'.</p></div>';
   }
   h+=drvCard();
   if(S)h+=fuelCard();
@@ -5024,10 +5024,12 @@ function fuelInfo(){
   /* 3.6 : conso pour l'autonomie — d'abord la vraie conso mesurée à la pompe ; sinon la moyenne de l'appli sur tes ~300 derniers km.
      La conso « depuis le dernier plein » ne compte qu'après 150 km (juste après un plein, quelques petits trajets à froid
      donnaient 10–13 L/100 et une autonomie ridicule). Bornée entre 4 et 10 L/100. */
-  var cons,src,pump=null;
+  var cons,src,pump=null,ds=drvSet();
   try{var FSt=fillStats(),G=FSt.I.filter(function(x){return !x.odd}).slice(0,3),pk=0,pl=0;G.forEach(function(x){pk+=x.km;pl+=x.lit});if(pk>=150)pump=pl/pk*100}catch(e){}
   var km=0,l=0;realList().some(function(r){if(r.fuel>0&&r.dist>.3){km+=r.dist;l+=r.fuel}return km>=300});var avg=km>=40&&l>0?l/km*100:null;
-  if(pump){cons=pump;src='ta conso réelle à la pompe'}
+  /* 4.3 : conso choisie à la main (touche la ligne sous le réservoir) */
+  if(ds.consMan>0){cons=ds.consMan;src='la conso que tu as choisie'}
+  else if(pump){cons=pump;src='ta conso réelle à la pompe'}
   else if(FS.dist>=150&&FS.used>0){cons=FS.used/FS.dist*100;src='ta conso depuis le dernier plein'}
   else if(avg){cons=avg;src='ta conso moyenne sur tes derniers trajets'}
   else if(FS.lastCons){cons=FS.lastCons;src='ta conso du plein précédent'}
@@ -5158,7 +5160,7 @@ function drvBody(){
     return '<div class="dvcons"><b data-v="cons" data-c="cons">–</b><u data-v="consU">L/100</u><em data-v="cut"></em></div>'+
       '<div class="det dvdet"><div><span>Dernière minute</span><b data-v="c1m">–</b></div><div><span>Moyenne du trajet'+(obd?'':' (estimée)')+'</span><b data-v="avg">–</b></div><div><span>Carburant du trajet</span><b data-v="fuelT">–</b></div><div><span>Au ralenti (trajet)</span><b data-v="idleT">–</b></div><div><span>Coupure d’injection (trajet)</span><b data-v="cutT">–</b></div><div><span>Coût aux 100 km</span><b data-v="c100">–</b></div><div><span>Calculée d’après</span><b data-v="srcT">–</b></div></div>'+
       '<div class="dvcv"><div class="seg dvcm"><button type="button" data-cm="l100" aria-pressed="'+(DRV.cm!=='lph')+'">L/100</button><button type="button" data-cm="lph" aria-pressed="'+(DRV.cm==='lph')+'">L/h</button></div><canvas id="dvcv" width="600" height="220"></canvas><div class="dvcx"><span>−3 min</span><span>maintenant</span></div></div>'+
-      '<div class="dvtank"><div class="dvtk"><span><b data-v="range">–</b> km d’autonomie</span><span><b data-v="rem">–</b> L <i data-v="remTag"></i></span></div><div class="bar"><i id="dvbar"></i></div><p class="note" data-v="tankNote"></p><button type="button" class="btn ghost" id="dvfill">⛽ Plein / niveau</button></div>';
+      '<div class="dvtank"><div class="dvtk"><span><b data-v="range">–</b> km d’autonomie</span><span><b data-v="rem">–</b> L <i data-v="remTag"></i></span></div><div class="bar"><i id="dvbar"></i></div><p class="note fe-t" data-cons="1" data-v="tankNote"></p><button type="button" class="btn ghost" id="dvfill">⛽ Plein / niveau</button></div>';
   }
   if(t==='sen'){
     var h='<div class="dvsen">'+SENS.map(function(s){return '<div data-sk="'+s[0]+'"><small>'+s[1]+'</small><b data-v="s_'+s[0]+'">–</b><u>'+s[2]+'</u></div>'}).join('')+'</div>';
@@ -5192,7 +5194,7 @@ function drvVals(){
   V.dist=R?f1(R.dist):'–';V.dur=R?dur(R.dur):'–';V.avg=avg!=null?f1(avg):'–';V.cost=R?f2(R.fuel*k*pr)+' €':'–';
   var c1=winAvg(60);V.c1m=c1!=null?f1(c1)+' L/100':'–';if(DRV.tab==='con')V.avg=avg!=null?f1(avg)+' L/100':'–';V.srcT=DRV.mode==='gps'?'le GPS (estimation)':d.src==='mesurée'?'le débit carburant de la voiture':d.src==='débit d’air'?'le débit d’air':d.src?'la pression d’admission et le régime':'–';V.fuelT=R?f2(R.fuel*k).replace(/0$/,'')+' L · '+f2(R.fuel*k*pr)+' €':'–';
   V.range=FI.range!=null?Math.round(FI.range/5)*5:'–';V.rem=FI.rem!=null?f1(FI.rem):'–';V.remTag=FI.rem==null?'':FI.meas?'· mesurés':'· estimés';
-  V.tankNote=FI.rem==null?'Touche « Plein / niveau » à ton prochain passage à la pompe : l’appli suivra ensuite ce que tu consommes.':(FI.meas?'Niveau lu sur la voiture. ':'Dernier plein le '+new Date(FS.fillT).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})+' · '+fi(Math.round(FS.dist))+' km depuis. ')+'Autonomie calculée avec '+FI.src+' ('+f1(FI.cons)+' L/100).';
+  V.tankNote=FI.rem==null?'Touche « Plein / niveau » à ton prochain passage à la pompe : l’appli suivra ensuite ce que tu consommes.':(FI.meas?'Niveau lu sur la voiture. ':'Dernier plein le '+new Date(FS.fillT).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})+' · '+fi(Math.round(FS.dist))+' km depuis. ')+'Autonomie calculée avec '+FI.src+' ('+f1(FI.cons)+' L/100). Touche pour la changer.';
   gpsVals(V,d,R,k,pr,FI,avg,g);
   SENS.forEach(function(s){var v=d[s[0]];V['s_'+s[0]]=v==null?'–':String(s[3](v))+(s[0]==='volt'&&DRV.tab==='dia'?' V':'')});
   return {V:V,fi:FI,avg:avg};
@@ -5347,6 +5349,19 @@ function pumpCal(quiet){var D=db,k=drvSet().k||1;D.calib=(D.calib||[]).filter(fu
     D.calib.forEach(function(x){if(x.pump){x.f=x.f/ratio;x.k0=kn}});fsSave()}
   save();if(!quiet)toast('Correction de conso : ×'+String(kn).replace('.',',')+' (moyenne de '+D.calib.length+' mesure'+(D.calib.length>1?'s':'')+')',4000);return kn}
 function calCount(){var c=db.calib||[],p=c.filter(function(x){return x.pump}).length;return {p:p,c:c.length-p}}
+function consSheet(){var S=drvSet(),FI=fuelInfo(),pump=null,pk=0,pl=0;
+  try{fillStats().I.filter(function(x){return !x.odd}).slice(0,3).forEach(function(x){pk+=x.km;pl+=x.lit});if(pk>=150)pump=pl/pk*100}catch(e){}
+  var km=0,l=0;realList().some(function(r){if(r.fuel>0&&r.dist>.3){km+=r.dist;l+=r.fuel}return km>=300});var avg=km>=40&&l>0?l/km*100:null;
+  sheetOpen('Conso pour l’autonomie','<p class="note">Utilisée en ce moment : <b>'+f1(FI.cons)+' L/100</b> ('+esc(FI.src)+').</p>'+
+    '<div class="det">'+(pump!=null?'<div><span>Conso réelle à la pompe<br><small>tes derniers pleins complets'+(pump>10?' · bloquée à 10 dans le calcul':'')+'</small></span><b>'+f1(pump)+' L/100</b></div>':'')+(avg!=null?'<div><span>Moyenne de tes derniers trajets<br><small>'+fi(km)+' km</small></span><b>'+f1(avg)+' L/100</b></div>':'')+'</div>'+
+    (pump!=null&&pump>9?'<p class="note">⚠️ La conso à la pompe semble trop haute : un plein a peut-être de mauvais litres. Vérifie-les dans l’historique.</p>':'')+
+    '<div class="calf"><label>Ma conso (L/100)<input type="text" inputmode="decimal" id="cmv" value="'+(S.consMan?String(S.consMan).replace('.',','):'')+'" placeholder="ex. 5,8"></label></div><p class="note" id="cmmsg"></p>'+
+    '<div class="dvbtns"><button type="button" class="btn" id="cmok">Utiliser cette conso</button>'+(S.consMan?'<button type="button" class="btn ghost" id="cmauto">Revenir en automatique</button>':'')+'<button type="button" class="btn ghost" data-fh="1">⛽ Historique des pleins</button></div>');
+  var done=function(t){sheetClose();ANIM=true;render();try{if(NAT)natFuel()}catch(e){}try{widgetSync()}catch(e){}toast(t)};
+  $('#cmok').onclick=function(){var v=parseFloat(String($('#cmv').value).replace(',','.'));if(!(v>=3&&v<=15)){$('#cmmsg').textContent='Mets une conso entre 3 et 15 L/100 (ex. 5,8).';return}
+    var s=drvSet();s.consMan=Math.round(v*10)/10;drvSave(s);done('Autonomie calculée avec '+f1(s.consMan)+' L/100')};
+  var a=$('#cmauto');if(a)a.onclick=function(){var s=drvSet();delete s.consMan;drvSave(s);done('Conso automatique')}}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-cons]');if(!b)return;e.preventDefault();e.stopPropagation();consSheet()},true);
 function fillHist(){var D=db,R=fillStats(),F=R.F.slice(),I=R.I,G=I.filter(function(x){return !x.odd}),tk=0,tl=0,to=0;G.forEach(function(x){tk+=x.km;tl+=x.lit;to+=x.obd});
   var lit=0,eur=0,litP=0;F.forEach(function(f){if(f.litres>0){lit+=f.litres;if(f.price>0){eur+=f.litres*f.price;litP+=f.litres}}});
   var real=tk>0?tl/tk*100:null,app=to>0&&tk>0?to/tk*100:null,pm=litP>0?eur/litP:null;

@@ -1,5 +1,15 @@
 [
  {
+  "v": "4.3",
+  "date": "2026-12-08",
+  "title": "Choisir la conso de l’autonomie",
+  "notes": [
+   "Touche « Autonomie calculée avec… » sous le réservoir pour mettre ta propre conso",
+   "Bouton « Revenir en automatique » pour annuler",
+   "Alerte si la conso à la pompe paraît trop haute (litres d’un plein à vérifier)"
+  ]
+ },
+ {
   "v": "4.2",
   "date": "2026-12-08",
   "title": "Modifier un plein partout",
