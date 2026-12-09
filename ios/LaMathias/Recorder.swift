@@ -454,6 +454,7 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
             if bd < 0.22 { gear = best }
         }
         let price = UserDefaults.standard.double(forKey: "price")
+        OutTemp.refresh(gps)
         return TripAttributes.ContentState(
             speed: Int((d["speed"] ?? 0).rounded()),
             cons: cut ? 0 : d["cons"], lph: d["lph"],
@@ -464,17 +465,18 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
             range: rangeLeft(R).map { Int($0.rounded()) },
             left: fuelLeft(R),
             cutKm: R.cutKm > 0.01 ? R.cutKm : nil,
-            vmax: R.vmax > 0 ? Int(R.vmax.rounded()) : nil)
+            vmax: R.vmax > 0 ? Int(R.vmax.rounded()) : nil, temp: OutTemp.value)
     }
 
     /// widget « prêt » : autonomie, essence et dernier trajet
     func standbyState() -> TripAttributes.ContentState {
         let ud = UserDefaults.standard
         let f = ud.double(forKey: "fuelL"), c = ud.double(forKey: "rangeC")
+        OutTemp.refresh(gps)
         return TripAttributes.ContentState(speed: 0, cons: nil, lph: nil,
             avg: ud.object(forKey: "lastAvg") as? Double, km: ud.double(forKey: "lastKm"), minutes: Int(ud.double(forKey: "lastMin")), cut: false, gear: nil,
             cost: ud.object(forKey: "lastCost") as? Double, rpm: nil,
-            range: f > 0 && c > 2 ? Int((f / c * 100).rounded()) : nil, left: f > 0 ? f : nil, cutKm: nil, vmax: nil, standby: true)
+            range: f > 0 && c > 2 ? Int((f / c * 100).rounded()) : nil, left: f > 0 ? f : nil, cutKm: nil, vmax: nil, standby: true, temp: OutTemp.value)
     }
 
     /// litres restants = niveau envoyé par l'appli au début, moins ce que ce trajet a consommé

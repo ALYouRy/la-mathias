@@ -158,6 +158,7 @@ struct StandbyView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: small ? 3 : 6) {
             HStack(alignment: .firstTextBaseline) {
+                if let t = s.temp { TempTag(t: t, size: small ? 13 : 15) }
                 Label("La Mathias", systemImage: "car.fill").font(.system(size: small ? 14 : 16, weight: .heavy, design: .rounded))
                 Spacer()
                 Text("prête").font(.system(size: small ? 11 : 13, weight: .bold)).foregroundColor(green)
@@ -179,11 +180,26 @@ struct StandbyView: View {
 }
 
 /// 2.88 : vue CarPlay / Watch — vitesse et conso en grand, puis rapport, régime, moyenne, km, autonomie, km à 0 L.
+/// 4.5 : température extérieure, en haut à gauche (bleu quand il gèle)
+struct TempTag: View {
+    let t: Int
+    let size: CGFloat
+    var body: some View {
+        HStack(spacing: 2) {
+            Image(systemName: t <= 3 ? "snowflake" : "thermometer.medium")
+            Text("\(t)°").monospacedDigit()
+        }
+        .font(.system(size: size, weight: .bold, design: .rounded))
+        .foregroundColor(t <= 3 ? Color(red: 0.45, green: 0.75, blue: 1) : .white.opacity(0.75))
+    }
+}
+
 struct CarPlayView: View {
     let s: TripAttributes.ContentState
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
             HStack(alignment: .firstTextBaseline, spacing: 4) {
+                if let t = s.temp { TempTag(t: t, size: 12) }
                 Text("\(s.speed)").font(.system(size: 30, weight: .heavy, design: .rounded)).monospacedDigit()
                 Text(s.gear != nil ? "km/h \(s.gear!)\(s.gear == 1 ? "re" : "e")" : "km/h").font(.system(size: 11, weight: .semibold)).foregroundColor(.secondary)
                 Spacer(minLength: 2)
@@ -214,7 +230,7 @@ struct LockScreenView: View {
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 0) {
                     Text("\(s.speed)").font(.system(size: 38, weight: .heavy, design: .rounded)).monospacedDigit()
-                    Text(gearTxt(s) + (s.rpm != nil ? " · \(s.rpm!) tr/min" : "")).font(.caption).foregroundColor(.secondary)
+                    Text(gearTxt(s) + (s.rpm != nil ? " · \(s.rpm!) tr/min" : "") + (s.temp != nil ? " · \(s.temp!)°" : "")).font(.caption).foregroundColor(.secondary)
                 }
                 Spacer()
                 VStack(alignment: .trailing, spacing: 0) {

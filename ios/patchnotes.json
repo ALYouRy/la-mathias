@@ -1,5 +1,15 @@
 [
  {
+  "v": "4.5",
+  "date": "2026-12-09",
+  "title": "Température dehors",
+  "notes": [
+   "Le widget (CarPlay, écran verrouillé) affiche la température extérieure en haut à gauche",
+   "Flocon bleu quand il fait 3° ou moins : attention au verglas",
+   "Mise à jour à installer dans SideStore (garde « Keep App Extensions »)"
+  ]
+ },
+ {
   "v": "4.4",
   "date": "2026-12-08",
   "title": "CarPlay fluide sur la durée",
