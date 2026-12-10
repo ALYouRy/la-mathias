@@ -1040,7 +1040,7 @@ var KEY='sandero-phone-1';
 var db={trips:{},fills:{},snap:null,favs:{},tracks:{},details:{},tags:{}};
 var sample=false,mOff=0,TAB='car';
 try{TAB=localStorage.getItem('sandero-phone-tab')||'car'}catch(e){}
-var APP_V='4.7';
+var APP_V='4.8';
 /* mise à jour automatique : compare la version en ligne et recharge si elle a changé */
 function updCheck(){
   if(!window.fetch||location.protocol.indexOf('http')!==0)return;
@@ -5292,6 +5292,7 @@ window.LMN={
     L.forEach(function(x){h+='<button type="button" class="fh-r" data-bb="'+x.t0+'"><div class="fh-a"><b>'+cap(DF.format(new Date(x.t0)))+'</b><small>'+new Date(x.t0).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})+(db.trips[Math.round(x.t0/1000)*1000]?' · '+f1(db.trips[Math.round(x.t0/1000)*1000].dist)+' km':'')+'</small></div><div class="fh-b"><b>'+Math.max(1,Math.round(x.size/1024))+' Ko</b><small>Partager</small></div></button>'});
     if(!L.length)h+='<p class="note">Rien pour l’instant : la boîte noire s’enregistre à partir de ton prochain trajet.</p>';
     sheetOpen('Boîte noire OBD',h+'</div><p class="note">Les 40 derniers trajets sont gardés.</p>')},
+  trimFix:function(){try{var s=drvSet(),k0=s.k||1;s.k=Math.round(Math.min(1.6,k0*1.25)*1000)/1000;drvSave(s);(db.calib||[]).forEach(function(x){x.k0=(x.k0||1)*1.25;if(x.kBefore)x.kBefore=Math.min(1.6,x.kBefore*1.25)});save();natPost({op:'trimFixDone'})}catch(e){}},
   bbNone:function(){toast('Pas de boîte noire pour ce trajet (elle s’enregistre depuis la 4.7)',4000)},
   webMap:function(t0){try{openMap(+t0,'web')}catch(e){}},
   widgetRes:function(o){WGT.ok=!!(o&&o.ok);WGT.grp=(o&&o.grp)||''},

@@ -403,7 +403,9 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
                     let hi = (d["map"] ?? 0) >= 85 || (d["load"] ?? 0) >= 80 || (d["thr"] != nil && cutT != nil && d["thr"]! > cutT! + 55)
                     if hi { phi = 1.15 } else if let c = d["coolant"], c < 65 { phi = 1 + min(0.3, (65 - c) * 0.008) }
                 }
-                var trim = 1 + (d["ltft"] ?? 0) / 100 + (cl ? (d["stft"] ?? 0) / 100 : 0)
+                // 4.8 : la Sandero renvoie des trims farfelus (+50 % en permanence, sans code défaut) → on ignore un trim au-delà de ±25 %
+                func okT(_ x: Double?) -> Double { guard let x = x, abs(x) <= 25 else { return 0 }; return x }
+                var trim = 1 + okT(d["ltft"]) / 100 + (cl ? okT(d["stft"]) / 100 : 0)
                 trim = max(0.75, min(1.25, trim))
                 lph = a / 14.7 * phi * trim * 3600 / 745
             }

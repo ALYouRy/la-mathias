@@ -1,5 +1,15 @@
 [
  {
+  "v": "4.8",
+  "date": "2026-12-10",
+  "title": "Conso plus juste (trims ignorés)",
+  "notes": [
+   "La voiture envoie des correcteurs de mélange faux (+50 %) : l’appli les ignore maintenant",
+   "La correction de conso est ajustée toute seule une fois : tes chiffres ne bougent pas",
+   "Mise à jour à installer dans SideStore (garde « Keep App Extensions »)"
+  ]
+ },
+ {
   "v": "4.7",
   "date": "2026-12-10",
   "title": "Boîte noire OBD",

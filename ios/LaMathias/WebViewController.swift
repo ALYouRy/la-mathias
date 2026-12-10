@@ -63,6 +63,10 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         case "hello":
             if let s = m["set"] as? [String: Any] { core.rec.setSettings(s) }
             core.rec.pushLive()
+            // 4.8 : les trims farfelus ne gonflent plus la conso de 25 % → la page remonte la correction d'autant, une seule fois
+            if !UserDefaults.standard.bool(forKey: "trimFixDone") { core.js("window.LMN&&LMN.trimFix&&LMN.trimFix()") }
+        case "trimFixDone":
+            UserDefaults.standard.set(true, forKey: "trimFixDone")
         case "perm":
             core.rec.askPermissions()
         case "scan":
