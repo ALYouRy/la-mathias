@@ -129,6 +129,15 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
             let vc = UIActivityViewController(activityItems: [url], applicationActivities: nil)
             vc.popoverPresentationController?.sourceView = view
             if presentedViewController == nil { present(vc, animated: true) }
+        case "bbList":
+            core.js("window.LMN&&LMN.bbList(" + Core.json(BlackBox.list()) + ")")
+        case "bbShare":
+            let t = (m["t0"] as? NSNumber)?.doubleValue ?? 0
+            if let u = BlackBox.url(near: t) {
+                let vc = UIActivityViewController(activityItems: [u], applicationActivities: nil)
+                vc.popoverPresentationController?.sourceView = view
+                if presentedViewController == nil { present(vc, animated: true) }
+            } else { core.js("window.LMN&&LMN.bbNone&&LMN.bbNone()") }
         case "gps":
             let vc = GPSViewController()
             vc.range = (m["range"] as? NSNumber)?.doubleValue

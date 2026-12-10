@@ -249,6 +249,23 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
     }
 
     private var noData = 0
+    /// 4.7 : boîte noire
+    private var tx: [String: String] = [:]
+    private var txIdx = 0
+    private var wantDTC = false
+    private func bbBegin(_ R: Trip) {
+        let s = settings
+        let ver = (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "?"
+        let f = DateFormatter(); f.locale = Locale(identifier: "fr_FR"); f.dateFormat = "EEEE d MMMM yyyy HH:mm"
+        BlackBox.begin(t0: R.t0, header: [
+            "La Mathias · boîte noire OBD · trajet du " + f.string(from: Date(timeIntervalSince1970: R.t0 / 1000)),
+            "Appli \(ver) · boîtier « \(obd.savedName) » · protocole \(UserDefaults.standard.string(forKey: "elmProto") ?? "?") · CAN \(obd.can ? "oui" : "non")",
+            "PIDs déclarés par la voiture : " + obd.sup.sorted().map { String(format: "%02X", $0) }.joined(separator: " "),
+            String(format: "Réglages : cylindrée %.1f L · correction conso ×%.3f · zone rouge %.0f tr/min", s.disp, s.k, s.redline),
+            "Colonnes : t_s secondes depuis le départ · rpm tr/min · speed km/h · maf g/s · map kPa · thr % · iat/coolant °C · load % · stft/ltft % · timing ° · eq richesse · fr L/h (015E) · fuel % réservoir · fss état boucle (0103) · volt V · lph L/h calculé · cons L/100 calculée · cut 1 = injection coupée · autres_pids = octets bruts lus à tour de rôle",
+        ])
+        wantDTC = true
+    }
     /// 3.2 : mode garage (écran « Mode garage » ouvert)
     var garage = false { didSet { if !garage { g = [:] } } }
     private var gIdx = 0
@@ -303,6 +320,9 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
         func extra() {
             var ex: [String] = []
             if n % 3 == 0 { ex.append("0103") }
+            // 4.7 : boîte noire — en trajet, on lit aussi à tour de rôle les autres capteurs de la voiture (1 tous les 2 tours)
+            if trip != nil && !garage && n % 2 == 0 { let G = garageList(); if !G.isEmpty { ex.append(String(format: "01%02X", G[txIdx % G.count])); txIdx += 1 } }
+            if trip != nil && wantDTC { wantDTC = false; ex.append("0101"); ex.append("03"); ex.append("07") }
             if n % 30 == 0 { ex.append("ATRV") }
             // 3.2 : mode garage → on lit en plus, à tour de rôle, tous les capteurs que la voiture déclare
             if garage { let G = garageList(); if !G.isEmpty { for _ in 0..<min(3, G.count) { ex.append(String(format: "01%02X", G[gIdx % G.count])); gIdx += 1 } }; if n % 5 == 0 { ex.append("ATRV") } }
@@ -313,6 +333,11 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
                 obd.send(c) { r in
                     if c == "0103", let b = OBD.bytes(r, "4103") { self.d["fss"] = Double(b[0]) }
                     if c == "ATRV", let v = Recorder.volt(r) { self.d["volt"] = v }
+                    if self.trip != nil, ["0101", "03", "07"].contains(c) { BlackBox.note("Réponse " + c + " : " + (r ?? "aucune").replacingOccurrences(of: "\r", with: " ").replacingOccurrences(of: ",", with: " ")) }
+                    if self.trip != nil, !self.garage, c.count == 4, c.hasPrefix("01"), !["0103", "0101"].contains(c) {
+                        let pid = String(c.suffix(2))
+                        if let b = OBD.bytes(r, "41" + pid) { self.tx[pid] = b.map { String(format: "%02X", $0) }.joined() } else if r != nil { self.tx[pid] = "-" }
+                    }
                     if self.garage, c.count == 4, c.hasPrefix("01"), c != "0103" {
                         let pid = String(c.suffix(2))
                         if let b = OBD.bytes(r, "41" + pid) { self.g[pid] = b.map { String(format: "%02X", $0) }.joined() } else if r != nil { self.g[pid] = "" }
@@ -419,6 +444,7 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
         last = now
         recTick(dt)
         liveTick()
+        if trip != nil { BlackBox.sample(d, cut: cut, gps: gps, extra: tx); tx = [:] }
         hist.append((d["lph"], d["speed"] ?? 0))
         if hist.count > 600 { hist.removeFirst(hist.count - 600) }
         if UIApplication.shared.applicationState == .active { pushLive() }
@@ -535,6 +561,7 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
                 let forced = forceUntil != nil && speed < 5
                 forceUntil = nil
                 trip = Trip()
+                bbBegin(trip!)
                 LMLog.add("▶ Trajet démarré" + (forced ? " (démarrage forcé)" : ""))
                 setLoc("best")
                 pushLive()
@@ -609,6 +636,7 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
         LiveAct.shared.park(standbyState(), final: fin)
         UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: ["trip-start"])
         trip = nil
+        BlackBox.end()
         UserDefaults.standard.removeObject(forKey: "activeTrip")
         applyLoc()
         if R.dist >= 0.2 && R.dur >= 30 {
@@ -640,7 +668,7 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
         guard let data = UserDefaults.standard.data(forKey: "activeTrip"), let dct = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else { return }
         let t = Trip.from(dct)
         let saved = (dct["saved"] as? NSNumber)?.doubleValue ?? 0
-        if Date().timeIntervalSince1970 - saved < 300 { trip = t; return }
+        if Date().timeIntervalSince1970 - saved < 300 { trip = t; bbBegin(t); BlackBox.note("Trajet repris après fermeture de l'appli"); return }
         UserDefaults.standard.removeObject(forKey: "activeTrip")
         if t.dist >= 0.2 && t.dur >= 30 { Store.add(t.dict()) }
     }

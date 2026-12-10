@@ -1,5 +1,16 @@
 [
  {
+  "v": "4.7",
+  "date": "2026-12-10",
+  "title": "Boîte noire OBD",
+  "notes": [
+   "Chaque trajet garde tout ce que le boîtier lit, seconde par seconde (régime, vitesse, air, températures, trims, tension, codes défaut…)",
+   "Fiche du trajet › « Boîte noire OBD de ce trajet » pour envoyer le fichier",
+   "Liste des 40 derniers trajets dans Réglages › Boîte noire OBD",
+   "Mise à jour à installer dans SideStore (garde « Keep App Extensions »)"
+  ]
+ },
+ {
   "v": "4.6",
   "date": "2026-12-10",
   "title": "Nouveau widget CarPlay « Jauge »",

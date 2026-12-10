@@ -9,6 +9,7 @@ enum LMLog {
     static func add(_ s: String) {
         if s == last { return }
         last = s
+        BlackBox.note(s)
         var a = UserDefaults.standard.stringArray(forKey: key) ?? []
         a.append(fmt.string(from: Date()) + "  " + s)
         if a.count > 400 { a.removeFirst(a.count - 400) }
