@@ -1,5 +1,16 @@
 [
  {
+  "v": "4.6",
+  "date": "2026-12-10",
+  "title": "Nouveau widget CarPlay « Jauge »",
+  "notes": [
+   "Barre de conso colorée : verte quand tu roules à l’économie, rouge quand ça consomme",
+   "Température dehors en haut à droite",
+   "En bas : moyenne, km, autonomie et € dépensés",
+   "Mise à jour à installer dans SideStore (garde « Keep App Extensions »)"
+  ]
+ },
+ {
   "v": "4.5",
   "date": "2026-12-09",
   "title": "Température dehors",

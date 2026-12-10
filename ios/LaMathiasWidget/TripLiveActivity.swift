@@ -158,10 +158,10 @@ struct StandbyView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: small ? 3 : 6) {
             HStack(alignment: .firstTextBaseline) {
-                if let t = s.temp { TempTag(t: t, size: small ? 13 : 15) }
                 Label("La Mathias", systemImage: "car.fill").font(.system(size: small ? 14 : 16, weight: .heavy, design: .rounded))
                 Spacer()
                 Text("prête").font(.system(size: small ? 11 : 13, weight: .bold)).foregroundColor(green)
+                if let t = s.temp { TempTag(t: t, size: small ? 12 : 14) }
             }
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 if let r = s.range { Text("\(r)").font(.system(size: small ? 26 : 32, weight: .heavy, design: .rounded)).monospacedDigit().foregroundColor(green); Text("km d’autonomie").font(.system(size: 11, weight: .semibold)).foregroundColor(.secondary) }
@@ -196,27 +196,30 @@ struct TempTag: View {
 
 struct CarPlayView: View {
     let s: TripAttributes.ContentState
+    /// 4.6 : visuel « Jauge » — barre de conso colorée, température en haut à droite
+    private var frac: Double { s.cut ? 0.02 : min(1, max(0.03, (s.cons ?? 0) / 15)) }
     var body: some View {
-        VStack(alignment: .leading, spacing: 3) {
-            HStack(alignment: .firstTextBaseline, spacing: 4) {
-                if let t = s.temp { TempTag(t: t, size: 12) }
-                Text("\(s.speed)").font(.system(size: 30, weight: .heavy, design: .rounded)).monospacedDigit()
-                Text(s.gear != nil ? "km/h \(s.gear!)\(s.gear == 1 ? "re" : "e")" : "km/h").font(.system(size: 11, weight: .semibold)).foregroundColor(.secondary)
-                Spacer(minLength: 2)
-                Text(LMFmt.consText(s)).font(.system(size: 30, weight: .heavy, design: .rounded)).monospacedDigit().foregroundColor(col(s))
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(alignment: .firstTextBaseline, spacing: 3) {
+                Text("\(s.speed)").font(.system(size: 28, weight: .heavy, design: .rounded)).monospacedDigit()
+                Text(s.gear != nil ? "km/h \(s.gear!)\(s.gear == 1 ? "re" : "e")" : "km/h").font(.system(size: 10, weight: .semibold)).foregroundColor(.secondary)
+                Spacer(minLength: 6)
+                Text(LMFmt.consText(s)).font(.system(size: 28, weight: .heavy, design: .rounded)).monospacedDigit().foregroundColor(col(s))
                 Text(s.cut ? "0 L" : LMFmt.consUnit(s)).font(.system(size: 10, weight: .semibold)).foregroundColor(.secondary)
-            }.lineLimit(1).minimumScaleFactor(0.6)
-            HStack(spacing: 8) {
-                if let r = s.rpm { Text("\(r) tr") }
+                if let t = s.temp { Spacer(minLength: 4); TempTag(t: t, size: 12) }
+            }.lineLimit(1).minimumScaleFactor(0.55)
+            GeometryReader { g in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(Color.white.opacity(0.14))
+                    Capsule().fill(col(s)).frame(width: max(6, g.size.width * frac))
+                }
+            }.frame(height: 6)
+            HStack(spacing: 7) {
                 Text("moy " + (s.avg != nil ? LMFmt.n1(s.avg!) : "–"))
                 Text(LMFmt.n1(s.km) + " km")
-                Text("\(s.minutes) min")
-            }.font(.system(size: 12, weight: .semibold, design: .rounded)).monospacedDigit().foregroundColor(.white.opacity(0.8)).lineLimit(1).minimumScaleFactor(0.6)
-            HStack(spacing: 8) {
                 if let r = s.range { Label("\(r) km", systemImage: "fuelpump.fill") }
-                if let ck = s.cutKm { Label(LMFmt.n1(ck) + " km", systemImage: "leaf.fill").foregroundColor(green) }
-                if let c = s.cost { Text(euro(c)) }
-            }.font(.system(size: 12, weight: .semibold, design: .rounded)).monospacedDigit().foregroundColor(.white.opacity(0.75)).lineLimit(1).minimumScaleFactor(0.6)
+                if let c = s.cost { Text(euro(c)).foregroundColor(.white) }
+            }.font(.system(size: 12, weight: .semibold, design: .rounded)).monospacedDigit().foregroundColor(.white.opacity(0.78)).lineLimit(1).minimumScaleFactor(0.55)
         }
         .padding(.horizontal, 10).padding(.vertical, 8)
         .foregroundColor(.white)
