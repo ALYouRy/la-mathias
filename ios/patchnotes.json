@@ -1,5 +1,15 @@
 [
  {
+  "v": "4.9",
+  "date": "2026-12-10",
+  "title": "Autonomie sur ta vraie conso",
+  "notes": [
+   "L’autonomie et le prochain plein utilisent ta conso moyenne de tes derniers trajets (les plus récents comptent plus)",
+   "Recalée automatiquement sur la vraie conso de ton dernier plein complet",
+   "La conso choisie à la main est retirée ; « Forcer une valeur » reste possible en touchant la ligne, désactivé par défaut"
+  ]
+ },
+ {
   "v": "4.8",
   "date": "2026-12-10",
   "title": "Conso plus juste (trims ignorés)",
