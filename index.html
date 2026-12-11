@@ -1040,7 +1040,7 @@ var KEY='sandero-phone-1';
 var db={trips:{},fills:{},snap:null,favs:{},tracks:{},details:{},tags:{}};
 var sample=false,mOff=0,TAB='car';
 try{TAB=localStorage.getItem('sandero-phone-tab')||'car'}catch(e){}
-var APP_V='4.9';
+var APP_V='5.0';
 /* mise à jour automatique : compare la version en ligne et recharge si elle a changé */
 function updCheck(){
   if(!window.fetch||location.protocol.indexOf('http')!==0)return;
@@ -2453,19 +2453,31 @@ function tmTrips(F){
 /* tronçons d'environ 40 m ; n = nombre de trajets différents passés par là */
 var TMCACHE={};
 function freqData(F){
-  F=F||TMF;var L=tmTrips(F),key=F+':'+L.length+':'+(L.length?L[L.length-1].t0:0)+':'+(sample?1:0);
+  F=F||TMF;var L=tmTrips(F),key=F+':'+L.length+':'+(L.length?L[L.length-1].t0:0)+':'+(sample?1:0)+':v2';
   if(TMCACHE[F]&&TMCACHE[F].key===key)return TMCACHE[F];
-  var cells={},segs={},km=0,cell=function(la,lo){var k=Math.round(la/.00035)+':'+Math.round(lo/.00048),c=cells[k]||(cells[k]={a:0,o:0,n:0});c.a+=la;c.o+=lo;c.n++;return k};
+  /* 5.0 : on dessine les vrais tracés (comme la carte d'un trajet), chaque morceau coloré par le nombre de trajets passés
+     à cet endroit. Plus de lignes entre les cases d'une grille : fini les zigzags et les « échelles ». */
+  var GA=.00018,GO=.00024,C={},km=0,T=[],max=0;
+  var ck=function(la,lo){return Math.round(la/GA)+':'+Math.round(lo/GO)};
+  var dens=function(Q){var R=[Q[0]];for(var j=1;j<Q.length;j++){var a=Q[j-1],b=Q[j],d=hav(a,b),st=Math.min(80,Math.max(1,Math.ceil(d/.012)));for(var s=1;s<=st;s++)R.push([a[0]+(b[0]-a[0])*s/st,a[1]+(b[1]-a[1])*s/st])}return R};
   L.forEach(function(r,ti){
-    var P=trackOf(r);if(!P)return;var prev=null;km+=r.dist||0;var GB=trkPrecise(r)?gapBad(r,P):null;
-    for(var i=0;i<P.length;i++){
-      var pts=[P[i]];if(GB&&GB[i])prev=null;
-      if(i>0&&!(GB&&GB[i])){var a=P[i-1],b=P[i],d=hav(a,b);var st=Math.min(60,Math.ceil(d/.04));pts=[];for(var s=1;s<=st;s++)pts.push([a[0]+(b[0]-a[0])*s/st,a[1]+(b[1]-a[1])*s/st])}
-      pts.forEach(function(p){var k=cell(p[0],p[1]);if(prev&&prev!==k){var sk=prev<k?prev+'|'+k:k+'|'+prev,S=segs[sk]||(segs[sk]={n:0,ti:-1,last:0});if(S.ti!==ti){S.ti=ti;S.n++;S.last=r.t0}}prev=k});
-    }
+    var P=trackOf(r);if(!P||P.length<2)return;km+=r.dist||0;var GB=trkPrecise(r)?gapBad(r,P):null,parts=[],cur=[];
+    for(var i=0;i<P.length;i++){if(GB&&GB[i]&&cur.length){if(cur.length>1)parts.push(cur);cur=[]}cur.push(P[i])}
+    if(cur.length>1)parts.push(cur);
+    parts=parts.map(dens);
+    parts.forEach(function(Q){Q.forEach(function(p){var k=ck(p[0],p[1]),c=C[k]||(C[k]={T:[],ti:-1,last:0});if(c.ti!==ti){c.ti=ti;c.T.push(ti)}if(r.t0>c.last)c.last=r.t0})});
+    T.push(parts);
   });
-  var cen=function(k){var c=cells[k];return [c.o/c.n,c.a/c.n]},max=0,FS=[];
-  Object.keys(segs).forEach(function(sk){var S=segs[sk],ab=sk.split('|');if(S.n>max)max=S.n;FS.push({type:'Feature',properties:{n:S.n,last:S.last},geometry:{type:'LineString',coordinates:[cen(ab[0]),cen(ab[1])]}})});
+  /* nombre de passages autour d'un point (case + voisines : un trajet décalé de quelques mètres compte au même endroit) */
+  var AT={},at=function(p){var a=Math.round(p[0]/GA),o=Math.round(p[1]/GO),kk=a+':'+o;if(AT[kk])return AT[kk];var U={},m=0,l=0;for(var x=-1;x<=1;x++)for(var y=-1;y<=1;y++){var c=C[(a+x)+':'+(o+y)];if(c){c.T.forEach(function(t){if(!U[t]){U[t]=1;m++}});if(c.last>l)l=c.last}}if(m>max)max=m;return AT[kk]=[m,l]};
+  var FS=[];
+  T.forEach(function(parts){parts.forEach(function(Q){
+    var N=[],LS=[];for(var j=1;j<Q.length;j++){var v=at([(Q[j-1][0]+Q[j][0])/2,(Q[j-1][1]+Q[j][1])/2]);N.push(v[0]);LS.push(v[1])}
+    /* lissage le long du tracé : pas de changement de couleur sur 2–3 points isolés */
+    var M=N.map(function(_,j){var w=N.slice(Math.max(0,j-3),j+4).slice().sort(function(a,b){return a-b});return w[w.length>>1]});
+    var s=0;for(var j=1;j<=M.length;j++){if(j===M.length||M[j]!==M[s]){var co=[];for(var q=s;q<=j;q++)co.push([Q[q][1],Q[q][0]]);var lst=0;for(q=s;q<j;q++)if(LS[q]>lst)lst=LS[q];
+      FS.push({type:'Feature',properties:{n:M[s],last:lst},geometry:{type:'LineString',coordinates:co}});s=j}}
+  })});
   FS.sort(function(a,b){return a.properties.n-b.properties.n});
   TMCACHE[F]={key:key,fc:{type:'FeatureCollection',features:FS},trips:L.length,km:km,max:max};
   return TMCACHE[F];

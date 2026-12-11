@@ -1,5 +1,14 @@
 [
  {
+  "v": "5.0",
+  "date": "2026-12-11",
+  "title": "Carte des passages propre",
+  "notes": [
+   "La carte des passages dessine tes vrais tracés, comme la carte d’un trajet",
+   "Chaque route a une seule couleur selon le nombre de passages : fini les zigzags et les échelles"
+  ]
+ },
+ {
   "v": "4.9",
   "date": "2026-12-10",
   "title": "Autonomie sur ta vraie conso",
