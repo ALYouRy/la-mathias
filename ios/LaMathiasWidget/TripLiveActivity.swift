@@ -206,8 +206,8 @@ struct CarPlayView: View {
                 Spacer(minLength: 6)
                 Text(LMFmt.consText(s)).font(.system(size: 28, weight: .heavy, design: .rounded)).monospacedDigit().foregroundColor(col(s))
                 Text(s.cut ? "0 L" : LMFmt.consUnit(s)).font(.system(size: 10, weight: .semibold)).foregroundColor(.secondary)
-                if let t = s.temp { Spacer(minLength: 4); TempTag(t: t, size: 12) }
             }.lineLimit(1).minimumScaleFactor(0.55)
+            .padding(.trailing, s.temp != nil ? 34 : 0)
             GeometryReader { g in
                 ZStack(alignment: .leading) {
                     Capsule().fill(Color.white.opacity(0.14))
@@ -222,6 +222,9 @@ struct CarPlayView: View {
             }.font(.system(size: 12, weight: .semibold, design: .rounded)).monospacedDigit().foregroundColor(.white.opacity(0.78)).lineLimit(1).minimumScaleFactor(0.55)
         }
         .padding(.horizontal, 10).padding(.vertical, 8)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        // 5.1 : température collée dans le coin en haut à droite du widget
+        .overlay(alignment: .topTrailing) { if let t = s.temp { TempTag(t: t, size: 12).padding(.top, 5).padding(.trailing, 7) } }
         .foregroundColor(.white)
     }
 }

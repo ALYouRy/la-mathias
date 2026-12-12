@@ -1,5 +1,14 @@
 [
  {
+  "v": "5.1",
+  "date": "2026-12-12",
+  "title": "Température bien dans le coin",
+  "notes": [
+   "Widget CarPlay en route : la température est collée en haut à droite",
+   "Mise à jour à installer dans SideStore (garde « Keep App Extensions »)"
+  ]
+ },
+ {
   "v": "5.0",
   "date": "2026-12-11",
   "title": "Carte des passages propre",
